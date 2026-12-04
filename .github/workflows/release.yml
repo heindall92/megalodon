@@ -1,0 +1,48 @@
+name: release
+# Al empujar una etiqueta vX.Y.Z publica la Release con megalodon.html adjunto,
+# para que el botón «O DESCARGA» del README (releases/latest/download/megalodon.html)
+# siga funcionando con cada versión. Se niega a publicar si la etiqueta, package.json,
+# la aplicación y la insignia del README no dicen la misma versión.
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+permissions:
+  contents: write
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Compilación al día
+        run: node scripts/build.mjs --check
+      - name: La versión coincide en todas partes
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          v="${TAG#v}"
+          pkg=$(node -p "require('./package.json').version")
+          app=$(grep -o 'APP_VERSION = "[^"]*"' megalodon.html | head -1 | cut -d'"' -f2)
+          echo "etiqueta=$v package.json=$pkg app=$app"
+          test "$v" = "$pkg" || { echo "::error::package.json dice $pkg"; exit 1; }
+          test "$v" = "$app" || { echo "::error::megalodon.html dice $app"; exit 1; }
+          grep -q "versi%C3%B3n-$v-" README.md || { echo "::error::la insignia del README no dice $v"; exit 1; }
+          grep -q "^## \[$v\]" CHANGELOG.md || { echo "::error::CHANGELOG.md no tiene la sección [$v]"; exit 1; }
+      - name: Notas desde CHANGELOG.md y suma SHA-256
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          v="${TAG#v}"
+          awk -v h="## [$v]" 'index($0,h)==1{f=1;next} /^## \[/{f=0} f' CHANGELOG.md > notas.md
+          sha256sum megalodon.html > megalodon.html.sha256
+          printf '\n---\n\n**Descarga:** `megalodon.html` es la aplicación completa en un archivo: ábrelo en el navegador, sin instalar nada y sin conexión.\n\nSHA-256: `%s`\n' "$(cut -d' ' -f1 megalodon.html.sha256)" >> notas.md
+      - name: Publicar la Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" megalodon.html megalodon.html.sha256 --verify-tag --title "Megalodon $TAG" --notes-file notas.md

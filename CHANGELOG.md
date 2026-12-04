@@ -2,6 +2,17 @@
 
 Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [Sin publicar]
+
+### Añadido
+- **Releases con descarga directa.** El workflow `release` publica la Release al empujar una etiqueta `vX.Y.Z`, con `megalodon.html` y su suma SHA-256 adjuntos y las notas tomadas de este archivo. Antes comprueba que la etiqueta, `package.json`, la aplicación, la insignia del README y este archivo dicen la misma versión.
+
+### Cambiado
+- **README:** el botón «O DESCARGA» y el arranque rápido apuntan a `releases/latest/download/megalodon.html`, que descarga el archivo en vez de abrir la vista de código. Bloque «Si te gusta Megalodon» con Blue-Jr y WhiteFox tras la primera captura.
+
+### Corregido
+- **README:** la insignia de versión decía 1.4.1 y la tabla `megalodon.yaml` 1.3.2 con 38 pruebas; ahora dicen 1.4.2 y 43 pruebas (18 de motor e idioma y 25 e2e), las que pasan hoy.
+
 ## [1.4.2] - 2026-11-28
 
 ### Cambiado

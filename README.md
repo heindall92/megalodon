@@ -6,12 +6,12 @@
 
 <p align="center">
   <a href="https://heindall92.github.io/megalodon/"><img alt="Abrir Megalodon" src="https://img.shields.io/badge/ABRIR-heindall92.github.io%2Fmegalodon-3B8BFF?style=for-the-badge"/></a>
-  <a href="megalodon.html"><img alt="Descargar megalodon.html y abrirlo sin instalar nada" src="https://img.shields.io/badge/O%20DESCARGA-megalodon.html%20%C2%B7%20sin%20instalar%20nada-1A4FE0?style=for-the-badge"/></a>
+  <a href="https://github.com/heindall92/megalodon/releases/latest/download/megalodon.html"><img alt="Descargar megalodon.html y abrirlo sin instalar nada" src="https://img.shields.io/badge/O%20DESCARGA-megalodon.html%20%C2%B7%20sin%20instalar%20nada-1A4FE0?style=for-the-badge"/></a>
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="Licencia: todos los derechos reservados" src="https://img.shields.io/badge/LICENCIA-todos%20los%20derechos%20reservados-4169A1?style=flat"/></a>
-  <img alt="Versión 1.4.1" src="https://img.shields.io/badge/versi%C3%B3n-1.4.1-3B8BFF?style=flat"/>
+  <a href="https://github.com/heindall92/megalodon/releases/latest"><img alt="Versión 1.4.2" src="https://img.shields.io/badge/versi%C3%B3n-1.4.2-3B8BFF?style=flat"/></a>
   <img alt="Filtros de Wireshark 4.x" src="https://img.shields.io/badge/filtros-Wireshark%204.x-1679A7?style=flat"/>
   <img alt="Ruta eWPT" src="https://img.shields.io/badge/ruta-eWPT-E07B39?style=flat"/>
   <img alt="8 módulos y 58 retos" src="https://img.shields.io/badge/8%20m%C3%B3dulos-58%20retos-7B4FD1?style=flat"/>
@@ -24,6 +24,12 @@
 
 <p align="center">
   <img src="docs/capturas/inicio-claro.webp" alt="Portada de Megalodon en modo claro: el megalodón dibujado como un plano técnico azul a la derecha del título; encima de la ilustración flotan el botón del lateral y el buscador a la izquierda y los interruptores de idioma y tema a la derecha; a la izquierda, la barra lateral con el logo, los ocho módulos, la tarjeta del perfil y el nivel" width="880"/>
+</p>
+
+<p align="center">
+  <b>Si te gusta Megalodon</b>, prueba mis otros laboratorios prácticos:<br/>
+  <a href="https://github.com/heindall92/Blue-Jr"><b>Blue-Jr</b></a>, una semana de turnos en un SOC de nivel 1 (<a href="https://heindall92.github.io/Blue-Jr/">pruébalo en línea</a>), y
+  <a href="https://github.com/heindall92/WhiteFox"><b>WhiteFox</b></a>, un laboratorio de Nessus con 32 ejercicios.
 </p>
 
 Para leer tráfico con soltura hay que haber mirado muchas capturas, y las de verdad no explican nada ni dicen si lo has entendido. Megalodon reúne **8 capturas sintéticas (578 paquetes)** de un pentest de laboratorio sobre **tienda.ewpt.local** y la red de **MEGACORP** (inventadas) y te sienta delante de un espacio que se comporta como Wireshark. Con él practicas:
@@ -84,7 +90,7 @@ Son **32 lecciones y 58 retos** que se comprueban contra los paquetes al instant
         <img src="docs/assets/stack/pruebas.svg" height="48" alt="node:test">
         <img src="docs/assets/stack/navegador.svg" height="48" alt="Playwright">
         <img src="docs/assets/stack/accesibilidad.svg" height="48" alt="axe-core"><br>
-        <sub><code>node:test 18 · Playwright 20 · axe-core 0 violaciones</code></sub>
+        <sub><code>node:test 18 · Playwright 25 · axe-core 0 violaciones</code></sub>
       </td>
       <td valign="top"><code>╰─ ⌁ seguridad:</code><br><br>
         <img src="docs/assets/stack/csp.svg" height="48" alt="CSP">
@@ -95,7 +101,7 @@ Son **32 lecciones y 58 retos** que se comprueban contra los paquetes al instant
   </tbody>
   <tfoot>
     <tr>
-      <td colspan="2"><code>version: 1.3.2&nbsp;&nbsp;·&nbsp;&nbsp;filtros: Wireshark 4.x&nbsp;&nbsp;·&nbsp;&nbsp;pruebas: 38 ok&nbsp;&nbsp;·&nbsp;&nbsp;licencia: propietaria</code></td>
+      <td colspan="2"><code>version: 1.4.2&nbsp;&nbsp;·&nbsp;&nbsp;filtros: Wireshark 4.x&nbsp;&nbsp;·&nbsp;&nbsp;pruebas: 43 ok&nbsp;&nbsp;·&nbsp;&nbsp;licencia: propietaria</code></td>
     </tr>
   </tfoot>
 </table>
@@ -331,7 +337,7 @@ Oscuro casi negro frío (`#0b0d11` / `#12151b`) o claro gris perla (`#f3f5f8` / 
 
 **En línea:** [heindall92.github.io/megalodon](https://heindall92.github.io/megalodon/). Se publica con cada cambio en `main`.
 
-**En local, sin instalar nada:** descarga [`megalodon.html`](megalodon.html) y ábrelo en el navegador. Es la aplicación completa en un fichero.
+**En local, sin instalar nada:** descarga [`megalodon.html`](https://github.com/heindall92/megalodon/releases/latest/download/megalodon.html) de la [última versión](https://github.com/heindall92/megalodon/releases/latest) y ábrelo en el navegador. Es la aplicación completa en un fichero.
 
 **Para desarrollar** (Node.js 20 o superior):
 
@@ -351,6 +357,7 @@ npm run build          # src/ → dist/index.html y megalodon.html
 | `npm run test:e2e` | Aplicación en Chromium: curso completo, herramientas, armazón, CSP y accesibilidad. |
 | `npm test` | Todo lo anterior. |
 | `node scripts/capturas.mjs` | Regenera las capturas de este README a partir de `dist/`. |
+| `git tag vX.Y.Z && git push origin vX.Y.Z` | Publica la Release con `megalodon.html` y su SHA-256 adjuntos (workflow `release`). Se niega si la etiqueta, `package.json`, la aplicación, la insignia y `CHANGELOG.md` no dicen la misma versión. |
 
 ## <img src="docs/assets/icons/network.svg" width="20" height="20" valign="middle"/> Arquitectura
 
