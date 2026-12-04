@@ -27,9 +27,7 @@
 </p>
 
 <p align="center">
-  <b>Si te gusta Megalodon</b>, prueba mis otros laboratorios prácticos:<br/>
-  <a href="https://github.com/heindall92/Blue-Jr"><b>Blue-Jr</b></a>, una semana de turnos en un SOC de nivel 1 (<a href="https://heindall92.github.io/Blue-Jr/">pruébalo en línea</a>), y
-  <a href="https://github.com/heindall92/WhiteFox"><b>WhiteFox</b></a>, un laboratorio de Nessus con 32 ejercicios.
+  Más laboratorios: <a href="https://heindall92.github.io/Blue-Jr/">Blue-Jr</a> (SOC de nivel 1) · <a href="https://github.com/heindall92/WhiteFox">WhiteFox</a> (Nessus, 32 ejercicios)
 </p>
 
 Para leer tráfico con soltura hay que haber mirado muchas capturas, y las de verdad no explican nada ni dicen si lo has entendido. Megalodon reúne **8 capturas sintéticas (578 paquetes)** de un pentest de laboratorio sobre **tienda.ewpt.local** y la red de **MEGACORP** (inventadas) y te sienta delante de un espacio que se comporta como Wireshark. Con él practicas:
