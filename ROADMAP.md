@@ -37,10 +37,13 @@
 ## 1.4.x · Contenido en inglés
 - [ ] Lecciones, enunciados, pistas, glosario y descripciones de campos en inglés (revisados a mano, no traducción automática)
 
-## 1.5.0 · Más capturas
+## 1.5.0 · Informe DFIR de tu captura ✅
+- [x] Importar tu propia captura en el laboratorio libre con límites probados de 64 MB y 100.000 paquetes, longitudes hostiles rechazadas y enlaces Ethernet, raw IP y Linux cooked
+- [x] Informe DFIR en Markdown (ES/EN) desde los paquetes mostrados, sin contraseñas ni query strings
+- [x] Reglas Suricata y Sigma sugeridas desde indicadores DNS, TLS SNI y hosts HTTP validados y saneados
+- [x] Pruebas de motor y e2e de descarga, idioma, móvil y axe para la superficie nueva
+
+## 1.6.0 · Más capturas
 - [ ] Módulo de SMB y movimiento lateral (PsExec visto en el tráfico)
 - [ ] Módulo de VoIP/SIP y de DHCP spoofing
 - [ ] Cada reto nuevo con su solución comprobada en `tests/engine.test.mjs`
-
-## Después
-- Importar tu propia captura en el laboratorio libre con límites de tamaño y número de paquetes probados

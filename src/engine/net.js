@@ -205,42 +205,112 @@ function writePcap(pkts) {
   const out = new Uint8Array(parts.reduce((a, b) => a + b.length, 0)); let o = 0; for (const x of parts) { out.set(x, o); o += x.length; }
   return out;
 }
-/* Lee pcap (µs y ns, ambos órdenes de bytes) y pcapng (SHB, IDB, EPB, SPB). Solo enlace Ethernet (1). */
-function readCapture(buf) {
+const MAX_CAPTURE_PACKETS = 100000;
+const MAX_CAPTURE_PACKET_BYTES = 1024 * 1024;
+function captureError(code, message) { const e = new Error(message); e.code = code; return e; }
+/* Ethernet es el formato interno. Raw IP (101) y Linux cooked v1 (113) se envuelven
+   en una cabecera Ethernet sintética para que el disector y la exportación no cambien. */
+function normalizeLink(bytes, link) {
+  if (link === 1) return bytes;
+  let payload, type, src = [2, 0, 0, 0, 0, 1];
+  if (link === 101) {
+    if (!bytes.length) throw captureError('truncated', 'La captura está truncada o corrupta: un paquete raw IP está vacío.');
+    payload = bytes; type = (bytes[0] >> 4) === 6 ? 0x86dd : 0x0800;
+  } else if (link === 113) {
+    if (bytes.length < 16) throw captureError('truncated', 'La captura está truncada o corrupta: una trama Linux cooked no llega a 16 bytes.');
+    const addrLen = (bytes[4] << 8) | bytes[5];
+    if (addrLen === 6) src = Array.from(bytes.subarray(6, 12));
+    type = (bytes[14] << 8) | bytes[15]; payload = bytes.subarray(16);
+  } else {
+    throw captureError('unsupported-link', `Tipo de enlace ${link} no soportado: Megalodon lee Ethernet, raw IP y Linux cooked.`);
+  }
+  const out = new Uint8Array(14 + payload.length);
+  out.set([2, 0, 0, 0, 0, 2], 0); out.set(src, 6); out[12] = type >> 8; out[13] = type & 255; out.set(payload, 14);
+  return out;
+}
+/* Lee pcap (µs y ns, ambos órdenes de bytes) y pcapng (SHB, IDB, EPB, SPB) como entrada hostil:
+   longitudes comprobadas antes de copiar y un máximo de paquetes para no agotar el navegador. */
+function readCapture(buf, opts = {}) {
   const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf), dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
-  if (u8.length < 24) throw new Error('El archivo es demasiado pequeño para ser una captura.');
-  const m = dv.getUint32(0, true), pkts = [];
+  const maxPackets = Number.isInteger(opts.maxPackets) && opts.maxPackets >= 0 ? opts.maxPackets : MAX_CAPTURE_PACKETS;
+  const pkts = [];
+  const add = (t, bytes, link) => {
+    if (pkts.length >= maxPackets) throw captureError('too-many-packets', `La captura supera el límite de ${maxPackets} paquetes de Megalodon.`);
+    if (!Number.isFinite(t) || t < 0) throw captureError('truncated', 'La captura está truncada o corrupta: marca de tiempo no válida.');
+    if (bytes.length > MAX_CAPTURE_PACKET_BYTES) throw captureError('packet-too-large', 'La captura está truncada o corrupta: un paquete supera 1 MB.');
+    pkts.push({ t, b: normalizeLink(bytes, link) });
+  };
+  if (u8.length < 24) throw captureError('truncated', 'El archivo es demasiado pequeño para ser una captura.');
+  const m = dv.getUint32(0, true);
   if ([0xa1b2c3d4, 0xd4c3b2a1, 0xa1b23c4d, 0x4d3cb2a1].includes(m)) {
     const le = m === 0xa1b2c3d4 || m === 0xa1b23c4d, ns = m === 0xa1b23c4d || m === 0x4d3cb2a1;
-    const link = dv.getUint32(20, le); if (link !== 1) throw new Error(`Tipo de enlace ${link} no soportado: Megalodon solo lee Ethernet.`);
+    const link = dv.getUint32(20, le);
+    if (![1, 101, 113].includes(link)) throw captureError('unsupported-link', `Tipo de enlace ${link} no soportado: Megalodon lee Ethernet, raw IP y Linux cooked.`);
     let o = 24;
-    while (o + 16 <= u8.length) {
-      const s = dv.getUint32(o, le), f = dv.getUint32(o + 4, le), cl = dv.getUint32(o + 8, le);
-      if (o + 16 + cl > u8.length) break;
-      pkts.push({ t: s + f / (ns ? 1e9 : 1e6), b: u8.slice(o + 16, o + 16 + cl) }); o += 16 + cl;
+    while (o < u8.length) {
+      if (o + 16 > u8.length) throw captureError('truncated', 'La captura está truncada o corrupta: falta parte de una cabecera pcap.');
+      const s = dv.getUint32(o, le), f = dv.getUint32(o + 4, le), cl = dv.getUint32(o + 8, le), ol = dv.getUint32(o + 12, le);
+      if (f >= (ns ? 1e9 : 1e6) || cl > ol || cl > MAX_CAPTURE_PACKET_BYTES || o + 16 + cl > u8.length)
+        throw captureError('truncated', 'La captura está truncada o corrupta: longitudes de paquete no válidas.');
+      add(s + f / (ns ? 1e9 : 1e6), u8.slice(o + 16, o + 16 + cl), link);
+      o += 16 + cl;
     }
     return pkts;
   }
   if (m === 0x0a0d0d0a) {
     let o = 0, le = true; const ifs = [];
-    while (o + 12 <= u8.length) {
+    while (o < u8.length) {
+      if (o + 12 > u8.length) {
+        if (u8.subarray(o).every(x => x === 0)) break;
+        throw captureError('truncated', 'La captura está truncada o corrupta: falta parte de un bloque pcapng.');
+      }
       let type = dv.getUint32(o, le);
-      if (type === 0x0a0d0d0a) { le = dv.getUint32(o + 8, true) === 0x1a2b3c4d; type = 0x0a0d0d0a; }
-      const len = dv.getUint32(o + 4, le); if (len < 12 || o + len > u8.length) break;
+      if (type === 0x0a0d0d0a) {
+        const magic = dv.getUint32(o + 8, true);
+        if (magic !== 0x1a2b3c4d && magic !== 0x4d3c2b1a) throw captureError('truncated', 'La captura está truncada o corrupta: orden de bytes pcapng no válido.');
+        le = magic === 0x1a2b3c4d; type = 0x0a0d0d0a; ifs.length = 0;
+      }
+      const len = dv.getUint32(o + 4, le);
+      if (len < 12 || len % 4 || o + len > u8.length || dv.getUint32(o + len - 4, le) !== len)
+        throw captureError('truncated', 'La captura está truncada o corrupta: longitudes de bloque pcapng no válidas.');
+      const bodyEnd = o + len - 4;
       if (type === 1) {
+        if (len < 20) throw captureError('truncated', 'La captura está truncada o corrupta: interfaz pcapng incompleta.');
         const link = dv.getUint16(o + 8, le); let res = 6;
-        let p = o + 16; while (p + 4 <= o + len - 4) { const code = dv.getUint16(p, le), ol = dv.getUint16(p + 2, le); if (code === 0) break; if (code === 9) { const v = u8[p + 4]; res = v & 0x80 ? -(v & 0x7f) : v; } p += 4 + ((ol + 3) & ~3); }
+        let p = o + 16;
+        while (p < bodyEnd) {
+          if (p + 4 > bodyEnd) throw captureError('truncated', 'La captura está truncada o corrupta: opción pcapng incompleta.');
+          const code = dv.getUint16(p, le), ol = dv.getUint16(p + 2, le), padded = (ol + 3) & ~3;
+          if (p + 4 + padded > bodyEnd) throw captureError('truncated', 'La captura está truncada o corrupta: opción pcapng fuera del bloque.');
+          if (code === 0) break;
+          if (code === 9) {
+            if (ol < 1) throw captureError('truncated', 'La captura está truncada o corrupta: resolución temporal pcapng vacía.');
+            const v = u8[p + 4]; res = v & 0x80 ? -(v & 0x7f) : v;
+            if (res < -32 || res > 18) throw captureError('truncated', 'La captura está truncada o corrupta: resolución temporal pcapng no válida.');
+          }
+          p += 4 + padded;
+        }
         ifs.push({ link, div: res < 0 ? 2 ** -res : 10 ** res });
       } else if (type === 6) {
-        const i = ifs[dv.getUint32(o + 8, le)] || { link: 1, div: 1e6 }; if (i.link !== 1) throw new Error(`Tipo de enlace ${i.link} no soportado: Megalodon solo lee Ethernet.`);
-        const ts = dv.getUint32(o + 12, le) * 4294967296 + dv.getUint32(o + 16, le), cl = dv.getUint32(o + 20, le);
-        pkts.push({ t: ts / i.div, b: u8.slice(o + 28, o + 28 + cl) });
-      } else if (type === 3) { const ol = dv.getUint32(o + 8, le); pkts.push({ t: pkts.length ? pkts[pkts.length - 1].t : 0, b: u8.slice(o + 12, o + 12 + Math.min(ol, len - 16)) }); }
+        if (len < 32) throw captureError('truncated', 'La captura está truncada o corrupta: paquete pcapng incompleto.');
+        const i = ifs[dv.getUint32(o + 8, le)];
+        if (!i) throw captureError('truncated', 'La captura está truncada o corrupta: paquete de una interfaz pcapng desconocida.');
+        const ts = dv.getUint32(o + 12, le) * 4294967296 + dv.getUint32(o + 16, le);
+        const cl = dv.getUint32(o + 20, le), ol = dv.getUint32(o + 24, le), padded = (cl + 3) & ~3;
+        if (cl > ol || cl > MAX_CAPTURE_PACKET_BYTES || o + 28 + padded > bodyEnd)
+          throw captureError('truncated', 'La captura está truncada o corrupta: longitudes de paquete pcapng no válidas.');
+        add(ts / i.div, u8.slice(o + 28, o + 28 + cl), i.link);
+      } else if (type === 3) {
+        if (len < 16 || !ifs.length) throw captureError('truncated', 'La captura está truncada o corrupta: paquete simple pcapng sin interfaz.');
+        const ol = dv.getUint32(o + 8, le), captured = Math.min(ol, len - 16);
+        if (captured > MAX_CAPTURE_PACKET_BYTES) throw captureError('packet-too-large', 'La captura está truncada o corrupta: un paquete supera 1 MB.');
+        add(pkts.length ? pkts[pkts.length - 1].t : 0, u8.slice(o + 12, o + 12 + captured), ifs[0].link);
+      }
       o += len;
     }
     return pkts;
   }
-  throw new Error('No reconozco el formato: abre un .pcap o .pcapng.');
+  throw captureError('unknown-format', 'No reconozco el formato: abre un .pcap o .pcapng.');
 }
 
 /* pcapng mínimo: SHB + IDB (Ethernet, µs) + un EPB por paquete */

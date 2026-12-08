@@ -4,14 +4,23 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado
 
 ## [Sin publicar]
 
+## [1.5.0] - 2026-12-08
+
 ### Añadido
+- **Informe DFIR de tu captura.** Desde «Exportar» se genera localmente un Markdown en español o inglés sobre los paquetes mostrados: resumen, protocolos, endpoints, conversaciones, DNS, TLS SNI, hosts y peticiones HTTP, información experta e indicadores. Las señales se presentan como pistas para revisar, no como veredictos. No incluye contraseñas, usuarios de credenciales ni query strings, y avisa de que puede contener IP y dominios de la captura.
+- **Reglas Suricata y Sigma sugeridas.** Se derivan solo de indicadores DNS, TLS SNI y hosts HTTP con formato de hostname válido, con límites por tipo, SID e identificadores deterministas y escape/saneado para que datos hostiles no inyecten reglas. Sin indicadores válidos, la interfaz deshabilita la descarga y el motor devuelve un aviso claro. Requieren revisión y ajuste antes de producción.
 - **Releases con descarga directa.** El workflow `release` publica la Release al empujar una etiqueta `vX.Y.Z`, con `megalodon.html` y su suma SHA-256 adjuntos y las notas tomadas de este archivo. Antes comprueba que la etiqueta, `package.json`, la aplicación, la insignia del README y este archivo dicen la misma versión.
 
 ### Cambiado
+- **Importación de capturas endurecida.** Además del límite de 64 MB, se aceptan como máximo 100.000 paquetes y 1 MB por paquete. Las longitudes truncadas o imposibles de pcap/pcapng se rechazan en vez de leerse a medias, y se admiten enlaces raw IP (101) y Linux cooked v1 (113) convirtiéndolos a Ethernet sintético; Ethernet (1) sigue siendo el formato interno.
 - **README:** el botón «O DESCARGA» y el arranque rápido apuntan a `releases/latest/download/megalodon.html`, que descarga el archivo en vez de abrir la vista de código. Bloque «Si te gusta Megalodon» con Blue-Jr y WhiteFox tras la primera captura.
 
 ### Corregido
-- **README:** la insignia de versión decía 1.4.1 y la tabla `megalodon.yaml` 1.3.2 con 38 pruebas; ahora dicen 1.4.2 y 43 pruebas (18 de motor e idioma y 25 e2e), las que pasan hoy.
+- **README:** la insignia de versión decía 1.4.1 y la tabla `megalodon.yaml` 1.3.2 con 38 pruebas; la 1.4.2 las dejó en 43 y esta versión las actualiza a las 49 que pasan hoy (23 de motor e idioma y 26 e2e).
+
+### Pruebas
+- Motor: cinco pruebas nuevas de informe ES/EN, redacción de secretos, reglas deterministas y saneadas, límite de paquetes, capturas truncadas/hostiles y enlaces raw IP/Linux cooked.
+- E2E: descarga real del informe y de Suricata desde la vista filtrada, diálogo en inglés, móvil a 390 px sin desbordar y axe en el diálogo de exportación en claro y oscuro.
 
 ## [1.4.2] - 2026-11-28
 
