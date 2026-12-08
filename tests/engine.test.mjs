@@ -161,3 +161,99 @@ test('los retos que usan las herramientas tienen la respuesta que dicen', () => 
   const parts = q.map(n => n.split('.')).sort((x, y) => +x[1] - +y[1]).map(x => x[0]).join('');
   assert.match(Buffer.from(parts, 'base64').toString(), new RegExp(`db:${task('m8-exfdata').ans[0].replace(/[!]/g, '\\$&')}`));
 });
+
+test('informe DFIR: resumen, indicadores y alcance en español e inglés', () => {
+  const pk = cap('m5');
+  const es = E.captureReport(pk, { name: 'captura|mala\n# inyectado.pcapng', lang: 'es', scope: 'filtered', filter: 'tls' });
+  assert.match(es, /# Informe DFIR de captura/);
+  assert.match(es, /solo los paquetes mostrados/);
+  assert.match(es, /portal\.ewpt\.local/);
+  assert.match(es, /TLS SNI/);
+  assert.match(es, /captura\\\|mala # inyectado\.pcapng/);
+  assert.ok(!es.includes('\n# inyectado'), 'el nombre no inyecta un encabezado');
+  const en = E.captureReport(pk, { name: 'capture.pcapng', lang: 'en' });
+  assert.match(en, /# Capture DFIR report/);
+  assert.match(en, /Signals to review/);
+});
+
+test('informe DFIR: no filtra contraseñas, usuarios de credenciales ni query strings', () => {
+  const report = E.captureReport(cap('m3'), { name: 'm3.pcapng', lang: 'es' });
+  assert.match(report, /Credenciales en claro para revisar/);
+  for (const secret of ['S3cr3t!', 'Bkp-2026!', 'Primavera2024', 'backup']) assert.ok(!report.includes(secret), `no filtra ${secret}`);
+  const hostile = [{
+    no: 1, t: 1795000000, rel: 0, len: 100, proto: 'HTTP', src: '192.0.2.1', dst: '198.51.100.2',
+    f: {
+      'ip.src': ['192.0.2.1'], 'ip.dst': ['198.51.100.2'], 'frame.protocols': ['eth:ip:tcp:http'],
+      http: [true], 'http.request': [1], 'http.request.method': ['GET'],
+      'http.host': ['valid.example'], 'http.request.uri': ['/ruta|mala?token=secreto#frag'],
+    },
+  }];
+  const hostileReport = E.captureReport(hostile, { name: 'x.pcap', lang: 'es' });
+  assert.ok(!hostileReport.includes('valor-centinela'), 'omite el token de la query');
+  assert.match(hostileReport, /ruta\\\|mala/);
+});
+
+test('reglas sugeridas: Suricata y Sigma deterministas, saneadas y sin indicadores inventados', () => {
+  const hostile = [{
+    no: 1, t: 1795000000, rel: 0, len: 100, proto: 'DNS', src: '192.0.2.1', dst: '198.51.100.2',
+    f: {
+      'dns.qry.name': ['Valid.Example.', 'malo"; sid:1; alert tcp', 'otro\ninyectado.example', '-mal.example'],
+      'tls.handshake.extensions_server_name': ['portal.example'],
+      'http.host': ['tienda.example:8080'],
+    },
+  }];
+  const a = E.detectionRules(hostile, { name: 'x\n# y.pcap', lang: 'es', date: '2026/12/08' });
+  const b = E.detectionRules(hostile, { name: 'x\n# y.pcap', lang: 'es', date: '2026/12/08' });
+  assert.deepEqual(a, b, 'misma captura, mismas reglas');
+  assert.equal(a.count, 3);
+  assert.match(a.suricata, /alert dns .*dns\.query; content:"valid\.example"/);
+  assert.match(a.suricata, /alert tls .*tls\.sni; content:"portal\.example"/);
+  assert.match(a.suricata, /alert http .*http\.host; content:"tienda\.example"/);
+  assert.ok(!a.suricata.includes('inyectado') && !a.sigma.includes('inyectado'), 'descarta hostnames hostiles');
+  const sids = [...a.suricata.matchAll(/sid:(\d+)/g)].map(m => m[1]);
+  assert.equal(new Set(sids).size, sids.length, 'SID únicos');
+  assert.equal((a.sigma.match(/^title:/gm) || []).length, 3, 'un documento Sigma por indicador');
+  assert.match(a.sigma, /QueryName\|endswith: '\.valid\.example'/);
+  assert.ok(!/attack\./i.test(a.sigma), 'sin mapeos MITRE no probados');
+  const none = E.detectionRules(cap('m7'), { lang: 'en' });
+  assert.equal(none.count, 0);
+  assert.match(none.suricata, /no rules generated/);
+  assert.match(none.sigma, /no rules generated/);
+});
+
+test('importación endurecida: límite de paquetes y longitudes truncadas u hostiles', () => {
+  const raw = E.SCENARIOS.m1();
+  assert.throws(() => E.readCapture(E.writePcap(raw), { maxPackets: 2 }), e => e.code === 'too-many-packets');
+  assert.equal(E.MAX_CAPTURE_PACKETS, 100000);
+  const pcap = E.writePcap(raw);
+  assert.throws(() => E.readCapture(pcap.subarray(0, pcap.length - 3)), e => e.code === 'truncated');
+  const hostilePcap = Uint8Array.from(pcap);
+  new DataView(hostilePcap.buffer).setUint32(24 + 8, 0xffffffff, true);
+  assert.throws(() => E.readCapture(hostilePcap), e => e.code === 'truncated');
+  const pcapng = E.writePcapng(raw);
+  assert.throws(() => E.readCapture(pcapng.subarray(0, pcapng.length - 5)), e => e.code === 'truncated');
+  const hostileNg = Uint8Array.from(pcapng);
+  new DataView(hostileNg.buffer).setUint32(hostileNg.length - 4, 12, true);
+  assert.throws(() => E.readCapture(hostileNg), e => e.code === 'truncated');
+});
+
+test('importación: raw IP y Linux cooked se convierten a Ethernet sintético', () => {
+  const ethernet = E.SCENARIOS.m1().find(p => p.b[12] === 0x08 && p.b[13] === 0x00).b;
+  const ip = ethernet.subarray(14);
+  const makePcap = (link, payload) => {
+    const out = new Uint8Array(24 + 16 + payload.length), dv = new DataView(out.buffer);
+    dv.setUint32(0, 0xa1b2c3d4, true); dv.setUint16(4, 2, true); dv.setUint16(6, 4, true);
+    dv.setUint32(16, 262144, true); dv.setUint32(20, link, true);
+    dv.setUint32(24, 1795000000, true); dv.setUint32(32, payload.length, true); dv.setUint32(36, payload.length, true);
+    out.set(payload, 40);
+    return out;
+  };
+  const rawBack = E.readCapture(makePcap(101, ip));
+  assert.equal(rawBack[0].b.length, ip.length + 14);
+  assert.equal(E.dissectAll(rawBack).pkts[0].f['ip.src'][0], E.dissectAll([{ t: 0, b: ethernet }]).pkts[0].f['ip.src'][0]);
+  const cooked = new Uint8Array(16 + ip.length);
+  cooked.set([0, 0, 0, 1, 0, 6, 0x02, 0, 0, 0, 0, 9, 0, 0, 0x08, 0x00]); cooked.set(ip, 16);
+  const cookedBack = E.readCapture(makePcap(113, cooked));
+  assert.equal(cookedBack[0].b.length, ip.length + 14);
+  assert.equal(E.dissectAll(cookedBack).pkts[0].f['eth.src'][0], '02:00:00:00:00:09');
+});

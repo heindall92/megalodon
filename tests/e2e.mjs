@@ -445,6 +445,44 @@ await t('móvil: sin lateral, barra de pestañas abajo y hoja «Más» con perfi
   await p.close2();
 });
 
+await t('exportar: informe DFIR y reglas desde los paquetes mostrados, en ES/EN y móvil sin desbordar', async () => {
+  const p = await page(browser, { hash: '#/lab?cap=m5' });
+  await p.locator('.finput').fill('tls'); await p.locator('.finput').press('Enter');
+  await p.click('[data-export]'); await p.waitForSelector('.dlg [data-k="report"]');
+  assert(/Informe DFIR/.test(await p.textContent('.dlg')), 'informe en el diálogo');
+  assert(/paquetes mostrados/.test(await p.textContent('.dlg [data-k="report"]')), 'alcance filtrado claro');
+  let dl = p.waitForEvent('download');
+  await p.click('.dlg [data-k="report"]');
+  dl = await dl;
+  assert(dl.suggestedFilename() === 'm5-tls-filtrado-informe-dfir.md', `nombre informe ${dl.suggestedFilename()}`);
+  const report = readFileSync(await dl.path(), 'utf8');
+  assert(/# Informe DFIR de captura/.test(report) && /portal\.ewpt\.local/.test(report), 'contenido del informe');
+  assert(!report.includes('SinCifrar1'), 'el informe no filtra la contraseña del módulo');
+  await p.waitForTimeout(250);
+  await p.click('[data-export]'); await p.waitForSelector('.dlg [data-k="suricata"]');
+  dl = p.waitForEvent('download');
+  await p.click('.dlg [data-k="suricata"]');
+  dl = await dl;
+  assert(dl.suggestedFilename() === 'm5-tls-filtrado-suricata.rules', `nombre Suricata ${dl.suggestedFilename()}`);
+  assert(/alert tls .*tls\.sni; content:"portal\.ewpt\.local"/.test(readFileSync(await dl.path(), 'utf8')), 'regla Suricata descargada');
+  await p.waitForTimeout(250);
+  await p.click('[data-lang="en"]'); await p.waitForFunction(() => document.documentElement.lang === 'en');
+  await p.click('[data-export]'); await p.waitForSelector('.dlg [data-k="sigma"]');
+  assert(/DFIR report/.test(await p.textContent('.dlg')) && /Suggested Sigma rules/.test(await p.textContent('.dlg')), 'exportación en inglés');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(250);
+  assert(!p.errors.length, p.errors.join(' | '));
+  await p.close2();
+
+  const m = await page(browser, { viewport: { width: 390, height: 844 }, theme: 'light', hash: '#/lab?cap=m5', axe: true });
+  try {
+    await m.click('[data-export]'); await m.waitForSelector('.dlg [data-k="report"]'); await m.waitForTimeout(350);
+    assert(await m.evaluate(() => document.documentElement.scrollWidth <= 390), 'sin scroll horizontal en móvil');
+    assert(await m.evaluate(() => { const r = document.querySelector('#dlg').getBoundingClientRect(); return r.left >= 0 && r.right <= 390; }), 'diálogo dentro de 390 px');
+    await axe(m, 'exportar móvil');
+    assert(!m.errors.length, m.errors.join(' | '));
+  } finally { await m.close2(); }
+});
+
 await t('curso completo: los 58 retos se resuelven desde la interfaz y se ganan las 8 insignias', async () => {
   const p = await page(browser, { hash: '#/modulos' });
   const mods = await p.evaluate(() => MODULES.map(m => ({ id: m.id, tasks: m.tasks.map(x => ({ id: x.id, type: x.type, ref: x.ref, match: x.match, ans: x.ans })) })));
@@ -479,7 +517,7 @@ await t('curso completo: los 58 retos se resuelven desde la interfaz y se ganan 
 for (const theme of ['dark', 'light']) await t(`axe 0 infracciones en los diálogos nuevos · ${theme === 'dark' ? 'oscuro' : 'claro'}`, async () => {
   const p = await page(browser, { hash: '#/lab?cap=m6', theme, axe: true });
   try {
-    for (const open of [() => p.click('[data-expert]'), () => p.click('[data-objects]'), async () => { await p.click('[data-objects]'); await p.click('.dlg [aria-label="Ver robots.txt"]'); }, () => p.click('[data-creds]'), () => p.click('[data-find]'), async () => { await p.keyboard.press('s'); await p.click('#st-ends'); }]) {
+    for (const open of [() => p.click('[data-expert]'), () => p.click('[data-objects]'), async () => { await p.click('[data-objects]'); await p.click('.dlg [aria-label="Ver robots.txt"]'); }, () => p.click('[data-creds]'), () => p.click('[data-find]'), async () => { await p.keyboard.press('s'); await p.click('#st-ends'); }, () => p.click('[data-export]')]) {
       await open(); await p.waitForTimeout(350);
       await axe(p, 'diálogo');
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);

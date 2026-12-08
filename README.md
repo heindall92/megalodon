@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="Licencia: todos los derechos reservados" src="https://img.shields.io/badge/LICENCIA-todos%20los%20derechos%20reservados-4169A1?style=flat"/></a>
-  <a href="https://github.com/heindall92/megalodon/releases/latest"><img alt="Versión 1.4.2" src="https://img.shields.io/badge/versi%C3%B3n-1.4.2-3B8BFF?style=flat"/></a>
+  <a href="https://github.com/heindall92/megalodon/releases/latest"><img alt="Versión 1.5.0" src="https://img.shields.io/badge/versi%C3%B3n-1.5.0-3B8BFF?style=flat"/></a>
   <img alt="Filtros de Wireshark 4.x" src="https://img.shields.io/badge/filtros-Wireshark%204.x-1679A7?style=flat"/>
   <img alt="Ruta eWPT" src="https://img.shields.io/badge/ruta-eWPT-E07B39?style=flat"/>
   <img alt="8 módulos y 58 retos" src="https://img.shields.io/badge/8%20m%C3%B3dulos-58%20retos-7B4FD1?style=flat"/>
@@ -38,7 +38,7 @@ Para leer tráfico con soltura hay que haber mirado muchas capturas, y las de ve
 - Directorio Activo (Kerberos, SMB2 y NTLM) y caza en el SOC (ARP spoofing, beacon de C2 y exfiltración por DNS);
 - las herramientas de analista: información experta, objetos HTTP, credenciales, seguir flujo, estadísticas, buscar e ir al paquete.
 
-Son **32 lecciones y 58 retos** que se comprueban contra los paquetes al instante. Funciona en el navegador, sin servidor, sin cuenta y sin conexión: es **un solo archivo HTML**, y tu progreso no sale del equipo. Cada captura se exporta en `.pcapng` para repetir el reto en tu Wireshark de verdad.
+Son **32 lecciones y 58 retos** que se comprueban contra los paquetes al instante. Funciona en el navegador, sin servidor, sin cuenta y sin conexión: es **un solo archivo HTML**, y tu progreso no sale del equipo. Cada captura se exporta en `.pcapng` para repetir el reto en tu Wireshark de verdad, y desde los paquetes mostrados puedes generar localmente un informe DFIR y reglas Suricata/Sigma sugeridas.
 
 <div align="center">
 
@@ -63,7 +63,7 @@ Son **32 lecciones y 58 retos** que se comprueban contra los paquetes al instant
         <img src="docs/assets/stack/experto.svg" height="48" alt="Información experta">
         <img src="docs/assets/stack/flujos.svg" height="48" alt="Seguir flujo">
         <img src="docs/assets/stack/estadisticas.svg" height="48" alt="Estadísticas"><br>
-        <sub><code>información experta · objetos HTTP · credenciales · seguir flujo TCP/UDP · conversaciones · endpoints · E/S</code></sub>
+        <sub><code>información experta · objetos HTTP · credenciales · seguir flujo TCP/UDP · conversaciones · endpoints · E/S · informe DFIR · Suricata/Sigma</code></sub>
       </td>
     </tr>
     <tr>
@@ -88,7 +88,7 @@ Son **32 lecciones y 58 retos** que se comprueban contra los paquetes al instant
         <img src="docs/assets/stack/pruebas.svg" height="48" alt="node:test">
         <img src="docs/assets/stack/navegador.svg" height="48" alt="Playwright">
         <img src="docs/assets/stack/accesibilidad.svg" height="48" alt="axe-core"><br>
-        <sub><code>node:test 18 · Playwright 25 · axe-core 0 violaciones</code></sub>
+        <sub><code>node:test 23 · Playwright 26 · axe-core 0 violaciones</code></sub>
       </td>
       <td valign="top"><code>╰─ ⌁ seguridad:</code><br><br>
         <img src="docs/assets/stack/csp.svg" height="48" alt="CSP">
@@ -99,7 +99,7 @@ Son **32 lecciones y 58 retos** que se comprueban contra los paquetes al instant
   </tbody>
   <tfoot>
     <tr>
-      <td colspan="2"><code>version: 1.4.2&nbsp;&nbsp;·&nbsp;&nbsp;filtros: Wireshark 4.x&nbsp;&nbsp;·&nbsp;&nbsp;pruebas: 43 ok&nbsp;&nbsp;·&nbsp;&nbsp;licencia: propietaria</code></td>
+      <td colspan="2"><code>version: 1.5.0&nbsp;&nbsp;·&nbsp;&nbsp;filtros: Wireshark 4.x&nbsp;&nbsp;·&nbsp;&nbsp;pruebas: 49 ok&nbsp;&nbsp;·&nbsp;&nbsp;licencia: propietaria</code></td>
     </tr>
   </tfoot>
 </table>
@@ -109,6 +109,12 @@ Son **32 lecciones y 58 retos** que se comprueban contra los paquetes al instant
 ---
 
 ## <img src="docs/assets/icons/sparkles.svg" width="20" height="20" valign="middle"/> Novedades
+
+### 1.5.0 · diciembre de 2026 · Informe DFIR de tu captura
+
+- **Informe DFIR local.** En el Laboratorio libre —y en cualquier captura— «Exportar» genera un Markdown en español o inglés desde los paquetes mostrados: resumen, protocolos, endpoints, conversaciones, DNS, TLS SNI, hosts y peticiones HTTP, información experta, señales para revisar e indicadores. No incluye contraseñas, usuarios de credenciales ni query strings. Puede contener IP y dominios de la captura, así que trátalo como material sensible.
+- **Reglas Suricata y Sigma sugeridas.** Salen solo de indicadores DNS, SNI y hosts HTTP válidos y saneados, con identificadores deterministas. Son un punto de partida para revisar y ajustar, no reglas listas para producción ni veredictos sobre la captura.
+- **Importación más dura.** Tus `.pcap`/`.pcapng` se siguen leyendo solo en el navegador, ahora con límite de 100.000 paquetes además de 64 MB, rechazo de longitudes truncadas u hostiles y soporte de enlaces raw IP y Linux cooked además de Ethernet.
 
 ### 1.4.0 · noviembre de 2026 · Perfil, «Acerca de», tema con gota y buscador nuevo
 
@@ -179,7 +185,7 @@ Son **32 lecciones y 58 retos** que se comprueban contra los paquetes al instant
 2. **Lee la lección.** Es corta y trae botones «Pruébalo» que aplican el filtro en la captura. En el módulo 1, un diagrama de escalera anima el saludo TCP; cada flecha abre su paquete.
 3. **Investiga en la captura.** Filtra, sigue flujos, abre la información experta o las estadísticas. La barra de filtros te dice al momento si el filtro es válido y, si no, por qué.
 4. **Resuelve los retos.** Escribe el filtro, elige el paquete o responde. Si te atascas, tienes hasta tres pistas por reto.
-5. **Llévatelo.** Exporta la captura en `.pcapng` o `.pcap`, completa o solo lo filtrado, y repite el reto en Wireshark. En el laboratorio libre puedes abrir tus propias capturas.
+5. **Llévatelo.** Exporta la captura en `.pcapng` o `.pcap`, completa o solo lo filtrado, y repite el reto en Wireshark. En el laboratorio libre puedes abrir tus propias capturas y generar un informe DFIR y reglas sugeridas desde los paquetes mostrados.
 
 ## <img src="docs/assets/icons/brain-circuit.svg" width="20" height="20" valign="middle"/> Mapa mental
 
@@ -208,6 +214,7 @@ mindmap
         ¿Querías decir…?
       Reglas de color
       Exportar pcapng y pcap
+      Informe DFIR y reglas Suricata/Sigma
     Herramientas de analista
       Información experta
       Objetos HTTP
@@ -234,7 +241,7 @@ mindmap
 |---|---|---|
 | <img src="docs/assets/icons/house.svg" width="18"/> | **Inicio** | Ilustración del megalodón, siguiente módulo recomendado, XP, nivel, retos resueltos, insignias, los ocho módulos y cómo funciona. |
 | <img src="docs/assets/icons/layers.svg" width="18"/> | **Módulo** | Lección con «Pruébalo» y retos a la izquierda; captura del módulo a la derecha. En el móvil, pestañas Lección, Retos y Wireshark. |
-| <img src="docs/assets/icons/flask-conical.svg" width="18"/> | **Laboratorio libre** | Cualquiera de las ocho capturas, o la tuya en `.pcap` o `.pcapng` (arrastrándola o con «Abrir captura»). |
+| <img src="docs/assets/icons/flask-conical.svg" width="18"/> | **Laboratorio libre** | Cualquiera de las ocho capturas, o la tuya en `.pcap` o `.pcapng` (arrastrándola o con «Abrir captura»), con informe DFIR y reglas sugeridas desde la vista mostrada. |
 | <img src="docs/assets/icons/book-open.svg" width="18"/> | **Chuleta** | Los filtros de uso diario, con copiar y probar en el laboratorio, y la tabla de los 136 campos. |
 | <img src="docs/assets/icons/languages.svg" width="18"/> | **Glosario** | 41 términos de redes y pentesting, con buscador. |
 | <img src="docs/assets/icons/user-round.svg" width="18"/> | **Perfil** | Nombre, tipo de perfil, rol (o uno propio) y color del avatar, con guardado al instante. XP, nivel, retos, insignias y mapa de actividad de 15 semanas con tu racha. |
@@ -274,6 +281,7 @@ Una prueba resuelve cada reto con su solución de referencia contra su captura. 
 | <img src="docs/assets/icons/network.svg" width="18"/> | **Estadísticas** (`S`) | Conversaciones (Ethernet, IPv4, TCP, UDP), endpoints IPv4, jerarquía de protocolos y gráfico de E/S que compara el filtro con el total. |
 | <img src="docs/assets/icons/target.svg" width="18"/> | **Buscar e ir al paquete** | `Ctrl F` busca por filtro, cadena o hex desde el paquete seleccionado y da la vuelta al llegar al final. `Ctrl G` lleva al paquete y avisa si el filtro lo oculta. |
 | <img src="docs/assets/icons/telescope.svg" width="18"/> | **Formato de tiempo** | Desde el inicio, desde el anterior capturado, desde el anterior mostrado u hora UTC. Con «desde el anterior mostrado» el beacon de 60 s del módulo 8 salta a la vista. |
+| <img src="docs/assets/icons/flask-conical.svg" width="18"/> | **Informe DFIR y reglas** | Desde «Exportar», Markdown ES/EN y reglas Suricata (`.rules`) o Sigma (`.yml`) generados localmente sobre los paquetes mostrados. El informe no incluye contraseñas ni query strings; las reglas salen de indicadores DNS/SNI/HTTP validados y requieren revisión antes de producción. |
 
 ## <img src="docs/assets/icons/image.svg" width="20" height="20" valign="middle"/> Capturas
 
@@ -379,7 +387,7 @@ flowchart LR
 ```
 
 - **Sin framework ni dependencias en ejecución.** JavaScript sin compilar, concatenado en orden en un solo ámbito.
-- **Motor independiente de la interfaz.** Los constructores de paquetes, el disector, los filtros, las estadísticas y el análisis no tocan el DOM. Las pruebas los cargan en Node con el mismo ámbito que el navegador.
+- **Motor independiente de la interfaz.** Los constructores de paquetes, el disector, los filtros, las estadísticas, el análisis y el informe/reglas no tocan el DOM. Las pruebas los cargan en Node con el mismo ámbito que el navegador.
 - **Capturas deterministas.** Con la semilla fija, los retos se comprueban contra los mismos bytes en el navegador, en las pruebas y en el `.pcapng` exportado.
 - **Idioma en la capa de presentación.** El motor genera sus textos en español. La interfaz traduce los errores del filtro y las etiquetas del árbol, y una prueba garantiza que no se escapa ninguno.
 
@@ -388,7 +396,7 @@ flowchart LR
 - **Un único HTML autocontenido.** Sin CDN, sin fuentes externas, sin analítica y sin peticiones de red.
 - **CSP** generada en el build: `default-src 'none'`, `script-src` y `style-src` solo por hash, `connect-src 'none'`. La compilación falla si el HTML carga algo externo, y las e2e bloquean cualquier petición que no sea `file:`, `data:` o `blob:`.
 - **El contenido de las capturas se trata como texto.** Toda salida al DOM pasa por `esc()`. Los objetos HTTP se previsualizan con `textContent`, nunca como HTML.
-- **Tus capturas no salen del equipo.** Los `.pcap` y `.pcapng` que abres se leen en el navegador, con un límite de 64 MB.
+- **Tus capturas no salen del equipo.** Los `.pcap` y `.pcapng` que abres se leen en el navegador, con límites de 64 MB, 100.000 paquetes y 1 MB por paquete. El informe y las reglas también se generan localmente; el informe puede contener IP y dominios, pero no contraseñas, usuarios de credenciales ni query strings.
 - **Progreso y perfil locales.** Tu progreso, tu perfil y tus búsquedas recientes solo se guardan en `localStorage`, con la clave `megalodon.v1`. Al cargarse, el perfil se limpia: tipo, rol y color solo admiten valores de una lista, y el texto libre se recorta (60 y 40 caracteres) y siempre se escapa al pintarse. Una prueba mete `<img onerror>` como nombre y comprueba que se ve como texto.
 - **Capturas sintéticas.** Usan direcciones de laboratorio y dominios de prueba. Ver [SECURITY.md](SECURITY.md).
 
@@ -396,9 +404,9 @@ flowchart LR
 
 | Suite | Pruebas | Qué comprueba |
 |---|---|---|
-| Motor (`engine.test.mjs`) | 13 | Las 8 capturas se generan, se disecan y son deterministas. Exportar a pcap/pcapng y releer conserva cada byte. **Los 58 retos tienen solución comprobable** contra su captura, y las respuestas derivadas (avisos, intervalo del beacon, Base64 exfiltrado, firma ZIP) se recalculan desde los paquetes. Los 60 «Pruébalo» compilan y muestran paquetes. También comprueba la sintaxis de filtros de Wireshark 4.x, la información experta, los objetos HTTP, las credenciales, el flujo UDP y el checksum RFC 1071. |
+| Motor (`engine.test.mjs`) | 18 | Las 8 capturas se generan, se disecan y son deterministas. Exportar a pcap/pcapng y releer conserva cada byte. **Los 58 retos tienen solución comprobable** contra su captura, y las respuestas derivadas (avisos, intervalo del beacon, Base64 exfiltrado, firma ZIP) se recalculan desde los paquetes. Los 60 «Pruébalo» compilan y muestran paquetes. También comprueba la sintaxis de filtros de Wireshark 4.x, la información experta, los objetos HTTP, las credenciales, el flujo UDP, el checksum RFC 1071, el informe DFIR sin secretos, las reglas Suricata/Sigma saneadas y la importación con límites, truncados hostiles y enlaces raw IP/Linux cooked. |
 | Idioma (`i18n.test.mjs`) | 5 | Español e inglés tienen las mismas claves. Los ocho módulos tienen título, subtítulo e insignia en inglés. **Cada error del motor de filtros** y **cada etiqueta del árbol de detalle de los 578 paquetes** están traducidos, sin restos en español. |
-| E2E (`e2e.mjs`) | 25 | **El curso completo se resuelve desde la interfaz** (58 retos y 8 insignias). También cubre: <ul><li>herramientas de analista, buscar e ir al paquete, formato de tiempo y flujo UDP;</li><li>buscador: nace de la píldora, guarda y quita recientes (papelera, `Supr`, «Borrar todo» y «Restaurar»), filtra por categorías y devuelve el foco;</li><li>perfil: guardado, lateral, inglés, texto que nunca es HTML, vaciarlo sin perder el progreso y el peor caso (nombre de 60 caracteres sin espacios a 1280 y 390 px);</li><li>«Acerca de»: los 13 proyectos, enlaces `https` con `noopener noreferrer`, «Estás aquí» y versión;</li><li>efectos de tema: gota centrada en el botón, lluvia, interrupción sin restos y movimiento reducido;</li><li>portada sin barra con los controles sobre la ilustración;</li><li>portada: la ilustración carga, el tiburón queda a la derecha del título a 1280, 1440 y 1920 px (también con la barra plegada) y se queda quieta con movimiento reducido;</li><li>barra lateral plegable (`[`, ratón y estado guardado);</li><li>interruptores de idioma y de tema;</li><li>móvil con la hoja «Más» y su cierre arrastrando;</li><li>CSP estricta y red bloqueada.</li></ul> |
+| E2E (`e2e.mjs`) | 26 | **El curso completo se resuelve desde la interfaz** (58 retos y 8 insignias). También cubre: <ul><li>herramientas de analista, buscar e ir al paquete, formato de tiempo, flujo UDP y descarga del informe DFIR y de reglas Suricata desde la vista filtrada, en ES/EN y móvil;</li><li>buscador: nace de la píldora, guarda y quita recientes (papelera, `Supr`, «Borrar todo» y «Restaurar»), filtra por categorías y devuelve el foco;</li><li>perfil: guardado, lateral, inglés, texto que nunca es HTML, vaciarlo sin perder el progreso y el peor caso (nombre de 60 caracteres sin espacios a 1280 y 390 px);</li><li>«Acerca de»: los 13 proyectos, enlaces `https` con `noopener noreferrer`, «Estás aquí» y versión;</li><li>efectos de tema: gota centrada en el botón, lluvia, interrupción sin restos y movimiento reducido;</li><li>portada sin barra con los controles sobre la ilustración;</li><li>portada: la ilustración carga, el tiburón queda a la derecha del título a 1280, 1440 y 1920 px (también con la barra plegada) y se queda quieta con movimiento reducido;</li><li>barra lateral plegable (`[`, ratón y estado guardado);</li><li>interruptores de idioma y de tema;</li><li>móvil con la hoja «Más» y su cierre arrastrando;</li><li>CSP estricta y red bloqueada.</li></ul> |
 | Accesibilidad (dentro de `e2e.mjs`) | — | axe-core (WCAG 2.2 A/AA) da **cero violaciones** en: <ul><li>8 vistas (también perfil y «Acerca de») y el buscador abierto, a 1280 y 390 px, en claro y oscuro;</li><li>los diálogos de análisis;</li><li>la barra lateral plegada;</li><li>la interfaz en inglés;</li><li>la hoja «Más».</li></ul> |
 
 La [integración continua](.github/workflows/tests.yml) ejecuta todo en cada *push* y *pull request* y comprueba que los HTML están al día.
@@ -416,13 +424,16 @@ Detalle en [ROADMAP.md](ROADMAP.md).
 - [x] 1.4.0 · Perfil configurable, «Acerca de» con el ecosistema, tema con gota y buscador nuevo
 - [x] 1.4.1 · Prueba de los efectos de tema estable en la CI
 - [ ] 1.4.x · Lecciones, retos, glosario y campos en inglés, revisados a mano
-- [ ] 1.5.0 · Más capturas: SMB y movimiento lateral, VoIP/SIP y DHCP spoofing
+- [x] 1.5.0 · Informe DFIR de tu captura, reglas Suricata/Sigma sugeridas e importación endurecida
+- [ ] 1.6.0 · Más capturas: SMB y movimiento lateral, VoIP/SIP y DHCP spoofing
 
 ## <img src="docs/assets/icons/triangle-alert.svg" width="20" height="20" valign="middle"/> Limitaciones conocidas
 
 - **Contenido en español.** La interfaz está entera en inglés, con el árbol de detalle con las etiquetas de Wireshark. Pero las lecciones, los enunciados, las pistas, el glosario y las descripciones de los campos siguen en español, y la interfaz lo avisa.
 - **Subconjunto de Wireshark.** Hay 136 campos y los protocolos de las capturas del curso. Una captura propia con otros protocolos se ve hasta la capa que el disector conoce.
 - **Sin captura en vivo.** El navegador no puede escuchar la interfaz de red; para eso está Wireshark.
+- **Importación acotada.** Se leen capturas Ethernet, raw IP y Linux cooked de hasta 64 MB y 100.000 paquetes. Otros tipos de enlace y protocolos fuera del disector no se interpretan por completo.
+- **Reglas sugeridas, no producción.** Las reglas Suricata/Sigma derivan de indicadores observados y pueden necesitar ajuste de campos, umbrales y contexto antes de usarlas en un sensor real.
 - **El progreso vive en el navegador.** Si borras sus datos, se pierde.
 
 ## <img src="docs/assets/icons/folder-tree.svg" width="20" height="20" valign="middle"/> Estructura
@@ -440,7 +451,8 @@ megalodon/
 │   │   ├── dissect.js          Disector, árbol de detalle y rangos de bytes
 │   │   ├── filter.js           Filtros de visualización y autocompletado
 │   │   ├── stats.js            Conversaciones, endpoints, jerarquía, E/S y flujos
-│   │   └── analyze.js          Información experta, objetos HTTP, credenciales y flujo UDP
+│   │   ├── analyze.js          Información experta, objetos HTTP, credenciales y flujo UDP
+│   │   └── report.js           Informe DFIR y reglas Suricata/Sigma sugeridas
 │   ├── content/                Módulos, lecciones y retos; chuleta, glosario y atajos
 │   ├── app/                    Interfaz
 │   │   ├── 00-iconos.js        Iconos Lucide en línea

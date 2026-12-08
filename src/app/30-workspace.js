@@ -198,28 +198,58 @@ class Workspace {
     try {
       if (f.size > 64 * 1024 * 1024) throw new Error(L('El archivo pesa más de 64 MB; este laboratorio está pensado para capturas pequeñas.', 'The file is over 64 MB; this lab is meant for small captures.'));
       const raw = readCapture(new Uint8Array(await f.arrayBuffer()));
-      if (!raw.length) throw new Error(L('La captura no tiene paquetes Ethernet que pueda leer.', 'The capture has no Ethernet packets I can read.'));
+      if (!raw.length) throw new Error(L('La captura no tiene paquetes que pueda leer.', 'The capture has no packets I can read.'));
       this.load(raw, f.name, '');
       toast(`${L('Abierta', 'Opened')} <strong>${esc(f.name)}</strong>: ${fmtNum(raw.length)} ${L('paquetes', 'packets')}`, 'ok', 'file');
       if (this.opts.onImport) this.opts.onImport(f.name);
-    } catch (err) { toast(esc(err.message || L('No se pudo leer la captura', 'Could not read the capture')), 'err'); }
+    } catch (err) {
+      const byCode = {
+        'too-many-packets': L(`La captura supera el límite de ${fmtNum(MAX_CAPTURE_PACKETS)} paquetes. Fíltrala o divídela en Wireshark y vuelve a abrirla.`, `The capture exceeds the ${fmtNum(MAX_CAPTURE_PACKETS)}-packet limit. Filter or split it in Wireshark and open it again.`),
+        'unsupported-link': L('Tipo de enlace no soportado: Megalodon lee Ethernet, raw IP y Linux cooked.', 'Unsupported link type: Megalodon reads Ethernet, raw IP and Linux cooked.'),
+        truncated: L('La captura está truncada o corrupta; no se ha abierto.', 'The capture is truncated or corrupt; it was not opened.'),
+        'packet-too-large': L('La captura contiene un paquete de más de 1 MB; no se ha abierto.', 'The capture contains a packet over 1 MB; it was not opened.'),
+        'unknown-format': L('No reconozco el formato: abre un .pcap o .pcapng.', 'Unrecognised format: open a .pcap or .pcapng file.'),
+      };
+      toast(esc(byCode[err.code] || err.message || L('No se pudo leer la captura', 'Could not read the capture')), 'err');
+    }
   }
   exportDialog() {
-    const base = this.name.replace(/\.(pcapng|pcap|cap)$/i, '');
-    const d = openDialog({ title: L('Exportar captura', 'Export capture'), cls: 'narrow', body: `<p class="muted">${L('Se descarga a tu equipo y la abres tal cual en Wireshark.', 'It downloads to your device and opens as is in Wireshark.')}</p>
+    const rawBase = this.name.replace(/\.(pcapng|pcap|cap)$/i, '');
+    const base = rawBase.replace(/[\\/:*?"<>|\u0000-\u001f\u007f]+/g, '-').replace(/^[.\s-]+|[.\s-]+$/g, '').slice(0, 100) || L('captura', 'capture');
+    const filtered = this.view.length !== this.pkts.length;
+    const rules = detectionRules(this.view, { name: this.name, lang: LANG });
+    const scopeText = filtered
+      ? L(`${fmtNum(this.view.length)} paquetes mostrados con el filtro actual`, `${fmtNum(this.view.length)} displayed packets with the current filter`)
+      : L(`${fmtNum(this.view.length)} paquetes de la captura completa`, `${fmtNum(this.view.length)} packets from the full capture`);
+    const noRules = rules.count ? '' : 'disabled';
+    const rulesText = rules.count
+      ? L(`${fmtNum(rules.count)} ${rules.count === 1 ? 'regla sugerida' : 'reglas sugeridas'} desde DNS, SNI y hosts HTTP; revísalas antes de producción`, `${fmtNum(rules.count)} suggested ${rules.count === 1 ? 'rule' : 'rules'} from DNS, SNI and HTTP hosts; review before production`)
+      : L('Sin indicadores DNS, SNI u HTTP válidos en los paquetes mostrados', 'No valid DNS, SNI or HTTP indicators in the displayed packets');
+    const d = openDialog({ title: L('Exportar', 'Export'), cls: 'narrow', body: `<p class="muted">${L('La captura se descarga para abrirla en Wireshark. El informe y las reglas se generan localmente sobre los paquetes mostrados y pueden contener IP y dominios de la captura.', 'The capture downloads for Wireshark. The report and rules are generated locally from the displayed packets and may contain IP addresses and domains from the capture.')}</p>
       <div class="stack-sm">
         <button class="choice" data-k="all-ng">${ic('download')}<span><strong>${L('Captura completa', 'Full capture')} · .pcapng</strong><small>${fmtNum(this.pkts.length)} ${L('paquetes, formato moderno', 'packets, modern format')}</small></span></button>
         <button class="choice" data-k="all-pcap">${ic('download')}<span><strong>${L('Captura completa', 'Full capture')} · .pcap</strong><small>${L('Formato clásico, lo abre cualquier herramienta', 'Classic format, any tool opens it')}</small></span></button>
-        <button class="choice" data-k="view-ng" ${this.view.length === this.pkts.length ? 'disabled' : ''}>${ic('filter')}<span><strong>${L('Solo los mostrados', 'Displayed only')} · .pcapng</strong><small>${fmtNum(this.view.length)} ${L('paquetes con el filtro actual', 'packets with the current filter')}</small></span></button>
+        <button class="choice" data-k="view-ng" ${filtered ? '' : 'disabled'}>${ic('filter')}<span><strong>${L('Solo los mostrados', 'Displayed only')} · .pcapng</strong><small>${esc(scopeText)}</small></span></button>
+        <button class="choice" data-k="report" ${this.view.length ? '' : 'disabled'}>${ic('file')}<span><strong>${L('Informe DFIR', 'DFIR report')} · .md</strong><small>${esc(scopeText)} · ${L('sin contraseñas', 'no passwords')}</small></span></button>
+        <button class="choice" data-k="suricata" ${noRules}>${ic('shield')}<span><strong>${L('Reglas Suricata sugeridas', 'Suggested Suricata rules')} · .rules</strong><small>${esc(rulesText)}</small></span></button>
+        <button class="choice" data-k="sigma" ${noRules}>${ic('code')}<span><strong>${L('Reglas Sigma sugeridas', 'Suggested Sigma rules')} · .yml</strong><small>${esc(rulesText)}</small></span></button>
       </div>` });
     $$('[data-k]', d).forEach(b => b.onclick = () => {
-      const k = b.dataset.k, subset = k.startsWith('view') ? this.view.map(p => this.raw[p.no - 1]) : this.raw;
+      const k = b.dataset.k;
+      if (k === 'report' || k === 'suricata' || k === 'sigma') {
+        const suffix = filtered ? '-filtrado' : '';
+        if (k === 'report') download(captureReport(this.view, { name: this.name, lang: LANG, scope: filtered ? 'filtered' : 'full', filter: this.filterText }), `${base}${suffix}-informe-dfir.md`, 'text/markdown;charset=utf-8');
+        else if (k === 'suricata') download(rules.suricata, `${base}${suffix}-suricata.rules`, 'text/plain;charset=utf-8');
+        else download(rules.sigma, `${base}${suffix}-sigma.yml`, 'text/yaml;charset=utf-8');
+        closeDialog(); toast(L('Exportación generada localmente', 'Export generated locally'), 'ok', 'download');
+        return;
+      }
+      const subset = k.startsWith('view') ? this.view.map(p => this.raw[p.no - 1]) : this.raw;
       const ng = k.endsWith('ng');
       download(ng ? writePcapng(subset, `Megalodon · ${base}`) : writePcap(subset), `${base}${k.startsWith('view') ? '-filtrado' : ''}.${ng ? 'pcapng' : 'pcap'}`, 'application/vnd.tcpdump.pcap');
       closeDialog(); toast(L('Captura exportada', 'Capture exported'), 'ok', 'download');
     });
   }
-
   /* ---------- filtro ---------- */
   validate() {
     const v = this.$.input.value, r = parseFilter(v);
