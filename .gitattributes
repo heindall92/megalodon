@@ -1,0 +1,5 @@
+# Fuera del código fuente de cada release (el ZIP de GitHub, que es también lo que archiva Zenodo): instrucciones para
+# asistentes de código y skills de diseño de terceros. No hacen falta para compilar, probar ni usar Megalodon.
+/.claude           export-ignore
+/CLAUDE.md         export-ignore
+/skills-lock.json  export-ignore

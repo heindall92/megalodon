@@ -4,6 +4,20 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado
 
 ## [Sin publicar]
 
+## [1.6.1] - 2026-12-22
+
+### Añadido
+- **Megalodon se puede citar.** `CITATION.cff` da la cita en «Cite this repository» de GitHub y `.zenodo.json` es la ficha que usa Zenodo al archivar cada release y darle un DOI. Las dos llevan el autor con su ORCID.
+- La ficha de Zenodo declara la licencia como no abierta. Sin ese dato, Zenodo pondría CC BY 4.0, que permite copiar lo que [LICENSE](LICENSE) prohíbe copiar.
+
+### Cambiado
+- El código fuente que acompaña a cada release ya no lleva las instrucciones para asistentes de código ni las skills de diseño de terceros. No hacen falta para compilar ni para usar Megalodon.
+
+### Pruebas
+- 69 pruebas (36 de `node:test` y 33 e2e). La nueva comprueba que la versión, la fecha, el autor y la licencia de las fichas son los del proyecto.
+
+La aplicación no cambia respecto a la 1.6.0.
+
 ## [1.6.0] - 2026-12-22
 
 ### Añadido
