@@ -1,0 +1,30 @@
+# Cómo citar Megalodon. GitHub lo usa en «Cite this repository». La ficha que archiva Zenodo es .zenodo.json.
+# No lleva «license» porque el formato solo admite licencias SPDX y la de Megalodon es propietaria (license-url).
+cff-version: 1.2.0
+message: "Si usas Megalodon en un trabajo, un informe o una formación, cítalo con estos datos."
+type: software
+title: "Megalodon: laboratorio de Wireshark en el navegador"
+version: 1.6.1
+date-released: 2026-12-22
+license-url: "https://github.com/heindall92/megalodon/blob/main/LICENSE"
+repository-code: "https://github.com/heindall92/megalodon"
+url: "https://heindall92.github.io/megalodon/"
+authors:
+  - given-names: Yoandy
+    family-names: "Ramírez Delgado"
+    orcid: "https://orcid.org/0009-0007-6315-8744"
+abstract: >-
+  Laboratorio para aprender análisis de tráfico de red sin instalar nada. Incluye capturas sintéticas de un pentest, un
+  motor propio de disección y de filtros de visualización con la sintaxis de Wireshark, retos guiados y un
+  entrenamiento de filtros. Funciona sin conexión, en un único fichero HTML, en español y con la interfaz en inglés.
+  Software propietario: se puede usar para aprender, de forma personal y sin fines comerciales, y consultar el código.
+  Copiarlo, redistribuirlo o modificarlo requiere permiso escrito del autor.
+keywords:
+  - ciberseguridad
+  - cybersecurity
+  - Wireshark
+  - packet analysis
+  - network security
+  - display filters
+  - pcap
+  - security education

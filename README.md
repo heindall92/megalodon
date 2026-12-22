@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="Licencia: todos los derechos reservados" src="https://img.shields.io/badge/LICENCIA-todos%20los%20derechos%20reservados-4169A1?style=flat"/></a>
-  <a href="https://github.com/heindall92/megalodon/releases/latest"><img alt="Versión 1.6.0" src="https://img.shields.io/badge/versi%C3%B3n-1.6.0-3B8BFF?style=flat"/></a>
+  <a href="https://github.com/heindall92/megalodon/releases/latest"><img alt="Versión 1.6.1" src="https://img.shields.io/badge/versi%C3%B3n-1.6.1-3B8BFF?style=flat"/></a>
   <img alt="Filtros de Wireshark 4.x" src="https://img.shields.io/badge/filtros-Wireshark%204.x-1679A7?style=flat"/>
   <img alt="Ruta eWPT" src="https://img.shields.io/badge/ruta-eWPT-E07B39?style=flat"/>
   <img alt="8 módulos y 58 retos" src="https://img.shields.io/badge/8%20m%C3%B3dulos-58%20retos-7B4FD1?style=flat"/>
@@ -90,7 +90,7 @@ Son **32 lecciones, 58 retos y 64 ejercicios de filtros** que se comprueban cont
         <img src="docs/assets/stack/pruebas.svg" height="48" alt="node:test">
         <img src="docs/assets/stack/navegador.svg" height="48" alt="Playwright">
         <img src="docs/assets/stack/accesibilidad.svg" height="48" alt="axe-core"><br>
-        <sub><code>node:test 35 · Playwright 33 · axe-core 0 violaciones · 425 filtros contra tshark</code></sub>
+        <sub><code>node:test 36 · Playwright 33 · axe-core 0 violaciones · 425 filtros contra tshark</code></sub>
       </td>
       <td valign="top"><code>╰─ ⌁ seguridad:</code><br><br>
         <img src="docs/assets/stack/csp.svg" height="48" alt="CSP">
@@ -101,7 +101,7 @@ Son **32 lecciones, 58 retos y 64 ejercicios de filtros** que se comprueban cont
   </tbody>
   <tfoot>
     <tr>
-      <td colspan="2"><code>version: 1.6.0&nbsp;&nbsp;·&nbsp;&nbsp;filtros: Wireshark 4.x&nbsp;&nbsp;·&nbsp;&nbsp;pruebas: 68 ok&nbsp;&nbsp;·&nbsp;&nbsp;licencia: propietaria</code></td>
+      <td colspan="2"><code>version: 1.6.1&nbsp;&nbsp;·&nbsp;&nbsp;filtros: Wireshark 4.x&nbsp;&nbsp;·&nbsp;&nbsp;pruebas: 69 ok&nbsp;&nbsp;·&nbsp;&nbsp;licencia: propietaria</code></td>
     </tr>
   </tfoot>
 </table>
@@ -184,6 +184,7 @@ Son **32 lecciones, 58 retos y 64 ejercicios de filtros** que se comprueban cont
 - [Hoja de ruta](#-hoja-de-ruta)
 - [Limitaciones conocidas](#-limitaciones-conocidas)
 - [Estructura](#-estructura)
+- [Cómo citar](#-cómo-citar)
 - [Licencia](#-licencia)
 - [Autor](#-autor)
 
@@ -436,6 +437,7 @@ flowchart LR
 | Motor (`engine.test.mjs`) | 18 | Las 8 capturas se generan, se disecan y son deterministas. Exportar a pcap/pcapng y releer conserva cada byte. **Los 58 retos tienen solución comprobable** contra su captura, y las respuestas derivadas (avisos, intervalo del beacon, Base64 exfiltrado, firma ZIP) se recalculan desde los paquetes. Los 60 «Pruébalo» compilan y muestran paquetes. También comprueba la sintaxis de filtros de Wireshark 4.x, la información experta, los objetos HTTP, las credenciales, el flujo UDP, el checksum RFC 1071, el informe DFIR sin secretos, las reglas Suricata/Sigma saneadas y la importación con límites, truncados hostiles y enlaces raw IP/Linux cooked. |
 | Idioma (`i18n.test.mjs`) | 5 | Español e inglés tienen las mismas claves. Los ocho módulos tienen título, subtítulo e insignia en inglés. **Cada error del motor de filtros** y **cada etiqueta del árbol de detalle de los 578 paquetes** están traducidos, sin restos en español. |
 | Entreno y asistente (`entreno.test.mjs`) | 12 | Las 64 soluciones aciertan, los 16 filtros rotos lo están de verdad y las pistas no regalan valores. El asistente explica en ES/EN y **cada arreglo que propone funciona** en su captura. También el contraste de los siete acentos y que existan todos los iconos. |
+| Cita (`cita.test.mjs`) | 1 | Las fichas de GitHub y Zenodo llevan la versión, la fecha, el autor y la licencia de verdad. |
 | E2E (`e2e.mjs`) | 33 | **El curso completo se resuelve desde la interfaz** (58 retos y 8 insignias). También cubre: <ul><li>Entreno: comprobar y pasar al siguiente con el teclado, pistas, «Repasar», filtros rotos e inglés;</li><li>asistente, zona para soltar capturas (válida, inválida y al arrastrar) y color de acento;</li><li>las IP de la lista enteras a 1440, 1280, 1100 y 390 px;</li><li>herramientas de analista, buscar e ir al paquete, formato de tiempo, flujo UDP y descarga del informe DFIR y de reglas Suricata desde la vista filtrada, en ES/EN y móvil;</li><li>buscador: nace de la píldora, guarda y quita recientes (papelera, `Supr`, «Borrar todo» y «Restaurar»), filtra por categorías y devuelve el foco;</li><li>perfil: guardado, lateral, inglés, texto que nunca es HTML, vaciarlo sin perder el progreso y el peor caso (nombre de 60 caracteres sin espacios a 1280 y 390 px);</li><li>«Acerca de»: los 13 proyectos, enlaces `https` con `noopener noreferrer`, «Estás aquí» y versión;</li><li>efectos de tema: gota centrada en el botón, lluvia, interrupción sin restos y movimiento reducido;</li><li>portada sin barra con los controles sobre la ilustración;</li><li>portada: la ilustración carga, el tiburón queda a la derecha del título a 1280, 1440 y 1920 px (también con la barra plegada) y se queda quieta con movimiento reducido;</li><li>barra lateral plegable (`[`, ratón y estado guardado);</li><li>interruptores de idioma y de tema;</li><li>móvil con la hoja «Más» y su cierre arrastrando;</li><li>CSP estricta y red bloqueada.</li></ul> |
 | Accesibilidad (dentro de `e2e.mjs`) | — | axe-core (WCAG 2.2 A/AA) da **cero violaciones** en: <ul><li>10 vistas (también Entreno, perfil y «Acerca de») y el buscador abierto, a 1280 y 390 px, en claro y oscuro;</li><li>los diálogos de análisis y los Ajustes;</li><li>la barra lateral plegada;</li><li>la interfaz en inglés;</li><li>la hoja «Más».</li></ul> |
 | Contraste con Wireshark (`tshark.mjs`) | 425 filtros | Aparte de la suite y de la CI: exporta las 8 capturas, ejecuta cada filtro del curso, del Entreno y de la chuleta en **tshark 4.2.2** y compara los números de paquete. Resultado del 22-12-2026: 0 diferencias, salvo 11 filtros con `http.request.uri`, donde Megalodon sigue a Wireshark 4.4 (el campo también aparece en las respuestas). |
@@ -507,11 +509,15 @@ megalodon/
 │
 ├── 📦 dist/index.html          La aplicación generada (igual que megalodon.html)
 ├── 🛠️ scripts/                  build.mjs · capturas.mjs
-├── 🧪 tests/                    engine · i18n · entreno · e2e · tshark · load
+├── 🧪 tests/                    engine · i18n · entreno · cita · e2e · tshark · load
 ├── 📄 docs/                     Capturas, cabecera e iconos del README
 ├── 🎨 .claude/skills/           Skills de diseño: impeccable, ui-ux-pro-max y las de Emil Kowalski
 └── ⚙️ .github/workflows/        tests.yml · pages.yml
 ```
+
+## <img src="docs/assets/icons/quote.svg" width="20" height="20" valign="middle"/> Cómo citar
+
+Los datos para citar Megalodon están en [CITATION.cff](CITATION.cff). En GitHub, el botón **Cite this repository** de la columna derecha los da en formato APA y BibTeX. Citarlo no cambia lo que permite la [licencia](LICENSE).
 
 ## <img src="docs/assets/icons/scale.svg" width="20" height="20" valign="middle"/> Licencia
 

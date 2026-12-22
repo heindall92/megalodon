@@ -1,6 +1,6 @@
 {
   "name": "megalodon",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "Laboratorio de Wireshark sin conexión: capturas sintéticas e importadas, filtros validados al instante, retos guiados e informe DFIR local.",
   "author": "Yoandy Ramírez Delgado",
   "license": "SEE LICENSE IN LICENSE",
@@ -9,7 +9,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "check": "node scripts/build.mjs --check",
-    "test:engine": "node --test tests/engine.test.mjs tests/i18n.test.mjs tests/entreno.test.mjs",
+    "test:engine": "node --test tests/engine.test.mjs tests/i18n.test.mjs tests/entreno.test.mjs tests/cita.test.mjs",
     "test:e2e": "node tests/e2e.mjs",
     "test:tshark": "node tests/tshark.mjs",
     "test": "./run_tests.sh"
