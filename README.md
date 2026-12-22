@@ -11,10 +11,12 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="Licencia: todos los derechos reservados" src="https://img.shields.io/badge/LICENCIA-todos%20los%20derechos%20reservados-4169A1?style=flat"/></a>
-  <a href="https://github.com/heindall92/megalodon/releases/latest"><img alt="Versión 1.5.0" src="https://img.shields.io/badge/versi%C3%B3n-1.5.0-3B8BFF?style=flat"/></a>
+  <a href="https://github.com/heindall92/megalodon/releases/latest"><img alt="Versión 1.6.0" src="https://img.shields.io/badge/versi%C3%B3n-1.6.0-3B8BFF?style=flat"/></a>
   <img alt="Filtros de Wireshark 4.x" src="https://img.shields.io/badge/filtros-Wireshark%204.x-1679A7?style=flat"/>
   <img alt="Ruta eWPT" src="https://img.shields.io/badge/ruta-eWPT-E07B39?style=flat"/>
   <img alt="8 módulos y 58 retos" src="https://img.shields.io/badge/8%20m%C3%B3dulos-58%20retos-7B4FD1?style=flat"/>
+  <img alt="Entreno: 64 ejercicios de filtros" src="https://img.shields.io/badge/entreno-64%20ejercicios-7B4FD1?style=flat"/>
+  <img alt="425 filtros contrastados con tshark 4.2" src="https://img.shields.io/badge/tshark%204.2-425%20filtros%20contrastados-1679A7?style=flat"/>
   <a href="https://github.com/heindall92/megalodon/actions/workflows/tests.yml"><img alt="Pruebas" src="https://github.com/heindall92/megalodon/actions/workflows/tests.yml/badge.svg"/></a>
   <img alt="axe-core: 0 violaciones" src="https://img.shields.io/badge/axe--core-0%20violaciones-2E8B57?style=flat"/>
   <img alt="Interfaz ES/EN" src="https://img.shields.io/badge/UI-ES%20%2F%20EN-2E8B57?style=flat"/>
@@ -32,13 +34,13 @@
 
 Para leer tráfico con soltura hay que haber mirado muchas capturas, y las de verdad no explican nada ni dicen si lo has entendido. Megalodon reúne **8 capturas sintéticas (578 paquetes)** de un pentest de laboratorio sobre **tienda.ewpt.local** y la red de **MEGACORP** (inventadas) y te sienta delante de un espacio que se comporta como Wireshark. Con él practicas:
 
-- filtros de visualización con la semántica de Wireshark 4.x, que se ponen verdes o rojos mientras escribes;
+- filtros de visualización con la semántica de Wireshark 4.x, que se ponen verdes, amarillos o rojos mientras escribes, con un asistente que explica qué pides y qué falla;
 - el saludo TCP, HTTP, cookies y credenciales en claro, DNS y lo que TLS deja ver;
 - ataques web en el tráfico: escaneo SYN, fuerza bruta, SQLi y XSS;
 - Directorio Activo (Kerberos, SMB2 y NTLM) y caza en el SOC (ARP spoofing, beacon de C2 y exfiltración por DNS);
 - las herramientas de analista: información experta, objetos HTTP, credenciales, seguir flujo, estadísticas, buscar e ir al paquete.
 
-Son **32 lecciones y 58 retos** que se comprueban contra los paquetes al instante. Funciona en el navegador, sin servidor, sin cuenta y sin conexión: es **un solo archivo HTML**, y tu progreso no sale del equipo. Cada captura se exporta en `.pcapng` para repetir el reto en tu Wireshark de verdad, y desde los paquetes mostrados puedes generar localmente un informe DFIR y reglas Suricata/Sigma sugeridas.
+Son **32 lecciones, 58 retos y 64 ejercicios de filtros** que se comprueban contra los paquetes al instante. Funciona en el navegador, sin servidor, sin cuenta y sin conexión: es **un solo archivo HTML**, y tu progreso no sale del equipo. Cada captura se exporta en `.pcapng` para repetir el reto en tu Wireshark de verdad, y desde los paquetes mostrados puedes generar localmente un informe DFIR y reglas Suricata/Sigma sugeridas.
 
 <div align="center">
 
@@ -57,7 +59,7 @@ Son **32 lecciones y 58 retos** que se comprueban contra los paquetes al instant
         <img src="docs/assets/stack/retos.svg" height="48" alt="Retos">
         <img src="docs/assets/stack/capturas.svg" height="48" alt="Capturas">
         <img src="docs/assets/stack/filtros.svg" height="48" alt="Filtros"><br>
-        <sub><code>8 módulos · 32 lecciones · 58 retos · 60 «Pruébalo» · 578 paquetes · 136 campos · 41 términos</code></sub>
+        <sub><code>8 módulos · 32 lecciones · 58 retos · 64 ejercicios · 60 «Pruébalo» · 578 paquetes · 137 campos · 41 términos</code></sub>
       </td>
       <td width="50%" valign="top"><code>├─ ⌕ analista:</code><br><br>
         <img src="docs/assets/stack/experto.svg" height="48" alt="Información experta">
@@ -88,7 +90,7 @@ Son **32 lecciones y 58 retos** que se comprueban contra los paquetes al instant
         <img src="docs/assets/stack/pruebas.svg" height="48" alt="node:test">
         <img src="docs/assets/stack/navegador.svg" height="48" alt="Playwright">
         <img src="docs/assets/stack/accesibilidad.svg" height="48" alt="axe-core"><br>
-        <sub><code>node:test 23 · Playwright 26 · axe-core 0 violaciones</code></sub>
+        <sub><code>node:test 35 · Playwright 33 · axe-core 0 violaciones · 425 filtros contra tshark</code></sub>
       </td>
       <td valign="top"><code>╰─ ⌁ seguridad:</code><br><br>
         <img src="docs/assets/stack/csp.svg" height="48" alt="CSP">
@@ -99,7 +101,7 @@ Son **32 lecciones y 58 retos** que se comprueban contra los paquetes al instant
   </tbody>
   <tfoot>
     <tr>
-      <td colspan="2"><code>version: 1.5.0&nbsp;&nbsp;·&nbsp;&nbsp;filtros: Wireshark 4.x&nbsp;&nbsp;·&nbsp;&nbsp;pruebas: 49 ok&nbsp;&nbsp;·&nbsp;&nbsp;licencia: propietaria</code></td>
+      <td colspan="2"><code>version: 1.6.0&nbsp;&nbsp;·&nbsp;&nbsp;filtros: Wireshark 4.x&nbsp;&nbsp;·&nbsp;&nbsp;pruebas: 68 ok&nbsp;&nbsp;·&nbsp;&nbsp;licencia: propietaria</code></td>
     </tr>
   </tfoot>
 </table>
@@ -109,6 +111,14 @@ Son **32 lecciones y 58 retos** que se comprueban contra los paquetes al instant
 ---
 
 ## <img src="docs/assets/icons/sparkles.svg" width="20" height="20" valign="middle"/> Novedades
+
+### 1.6.0 · diciembre de 2026 · Entreno, asistente y filtros contrastados
+
+- **Entreno de filtros.** 64 ejercicios cortos en 8 niveles, de ARP a Kerberos, para teclear hasta que salgan solos. `Enter` comprueba y `Enter` otra vez pasa al siguiente. En 16 de ellos el filtro ya está escrito, pero roto: hay que encontrar qué falta o qué sobra. Si pides una pista o la solución, el ejercicio queda en **Repasar** hasta que te salga solo.
+- **Asistente en vivo.** Debajo de la barra lees en palabras lo que pide tu filtro. Si algo no cuadra (sintaxis de tcpdump, un campo sin `== 1`, `&&` y `||` mezclados, `"get"` en minúsculas, condiciones imposibles…), dice qué pasa y propone el arreglo. Al fallar un reto te dice qué tienen en común los paquetes que faltan o que sobran. No ejecuta nada ni sale del navegador, y se apaga en Ajustes.
+- **Filtros que ya no mienten.** La barra daba por buenos filtros que el Wireshark real rechaza, como `tcp.port == 65536`, `tcp AND http` o `ip.addr == "10.0.0.1"`, y `tcp contains` no encontraba nada. Está corregido, y un contraste nuevo ejecuta 425 filtros en tshark y en Megalodon y compara paquete a paquete.
+- **Zona para soltar capturas**, **pestañas líquidas** y **tarjetas de nivel** adaptadas de [Pin UI](https://www.pinui.xyz), y **siete colores de acento** en Ajustes.
+- **Las IP se leen enteras.** En pantallas estrechas se cortaban y `.10` y `.20` parecían iguales. En el móvil la lista se desplaza a lo ancho.
 
 ### 1.5.0 · diciembre de 2026 · Informe DFIR de tu captura
 
@@ -185,7 +195,8 @@ Son **32 lecciones y 58 retos** que se comprueban contra los paquetes al instant
 2. **Lee la lección.** Es corta y trae botones «Pruébalo» que aplican el filtro en la captura. En el módulo 1, un diagrama de escalera anima el saludo TCP; cada flecha abre su paquete.
 3. **Investiga en la captura.** Filtra, sigue flujos, abre la información experta o las estadísticas. La barra de filtros te dice al momento si el filtro es válido y, si no, por qué.
 4. **Resuelve los retos.** Escribe el filtro, elige el paquete o responde. Si te atascas, tienes hasta tres pistas por reto.
-5. **Llévatelo.** Exporta la captura en `.pcapng` o `.pcap`, completa o solo lo filtrado, y repite el reto en Wireshark. En el laboratorio libre puedes abrir tus propias capturas y generar un informe DFIR y reglas sugeridas desde los paquetes mostrados.
+5. **Entrena los filtros.** En «Entreno» repites con las manos lo que has leído: teclear, `Enter`, siguiente. Vuelve a «Repasar» hasta vaciarlo.
+6. **Llévatelo.** Exporta la captura en `.pcapng` o `.pcap`, completa o solo lo filtrado, y repite el reto en Wireshark. En el laboratorio libre puedes abrir tus propias capturas y generar un informe DFIR y reglas sugeridas desde los paquetes mostrados.
 
 ## <img src="docs/assets/icons/brain-circuit.svg" width="20" height="20" valign="middle"/> Mapa mental
 
@@ -212,6 +223,7 @@ mindmap
         Validación al escribir
         Autocompletado
         ¿Querías decir…?
+        Asistente en vivo
       Reglas de color
       Exportar pcapng y pcap
       Informe DFIR y reglas Suricata/Sigma
@@ -226,6 +238,7 @@ mindmap
     Aprender
       32 lecciones
       58 retos con pistas
+      Entreno de 64 ejercicios
       XP, niveles e insignias
       Chuleta y glosario
     Garantías
@@ -241,13 +254,14 @@ mindmap
 |---|---|---|
 | <img src="docs/assets/icons/house.svg" width="18"/> | **Inicio** | Ilustración del megalodón, siguiente módulo recomendado, XP, nivel, retos resueltos, insignias, los ocho módulos y cómo funciona. |
 | <img src="docs/assets/icons/layers.svg" width="18"/> | **Módulo** | Lección con «Pruébalo» y retos a la izquierda; captura del módulo a la derecha. En el móvil, pestañas Lección, Retos y Wireshark. |
-| <img src="docs/assets/icons/flask-conical.svg" width="18"/> | **Laboratorio libre** | Cualquiera de las ocho capturas, o la tuya en `.pcap` o `.pcapng` (arrastrándola o con «Abrir captura»), con informe DFIR y reglas sugeridas desde la vista mostrada. |
-| <img src="docs/assets/icons/book-open.svg" width="18"/> | **Chuleta** | Los filtros de uso diario, con copiar y probar en el laboratorio, y la tabla de los 136 campos. |
+| <img src="docs/assets/icons/target.svg" width="18"/> | **Entreno** | 64 ejercicios de filtros en 8 niveles, con pestañas Todos, Sin hacer y Repasar. Cada uno abre su captura con la barra lista para escribir. |
+| <img src="docs/assets/icons/flask-conical.svg" width="18"/> | **Laboratorio libre** | Cualquiera de las ocho capturas, o la tuya en `.pcap` o `.pcapng` (suéltala en la página o elígela), con informe DFIR y reglas sugeridas desde la vista mostrada. |
+| <img src="docs/assets/icons/book-open.svg" width="18"/> | **Chuleta** | Los filtros de uso diario, con copiar y probar en el laboratorio, y la tabla de los 137 campos. |
 | <img src="docs/assets/icons/languages.svg" width="18"/> | **Glosario** | 41 términos de redes y pentesting, con buscador. |
 | <img src="docs/assets/icons/user-round.svg" width="18"/> | **Perfil** | Nombre, tipo de perfil, rol (o uno propio) y color del avatar, con guardado al instante. XP, nivel, retos, insignias y mapa de actividad de 15 semanas con tu racha. |
 | <img src="docs/assets/icons/waypoints.svg" width="18"/> | **Acerca de** | Autor y enlaces, los cinco laboratorios y las ocho herramientas del ecosistema, privacidad, licencias y avisos de independencia. |
 | <img src="docs/assets/icons/terminal.svg" width="18"/> | **Búsqueda** (`Ctrl K`) | Páginas, módulos, lecciones, retos, glosario, filtros, campos y acciones (tema, idioma, barra lateral). Recuerda tus seis últimas búsquedas y acota por categorías. `Supr` quita un reciente; `Esc` primero borra y luego cierra. |
-| <img src="docs/assets/icons/settings.svg" width="18"/> | **Ajustes, ayuda y atajos** | Tema, efecto al cambiar de tema (gota, lluvia o fundido), idioma, números de secuencia relativos, colores y borrar el progreso; guía de las tres zonas y de las herramientas; atajos (`?`). |
+| <img src="docs/assets/icons/settings.svg" width="18"/> | **Ajustes, ayuda y atajos** | Tema, color de acento, efecto al cambiar de tema (gota, lluvia o fundido), idioma, asistente de filtros, números de secuencia relativos, colores y borrar el progreso; guía de las tres zonas y de las herramientas; atajos (`?`). |
 
 ## <img src="docs/assets/icons/target.svg" width="20" height="20" valign="middle"/> Cómo se corrige
 
@@ -267,13 +281,16 @@ Cada reto se comprueba contra la captura en el navegador, sin servidor:
 | Módulo terminado | Insignia y 20 XP de bonus |
 | Niveles | Alevín (0), Tintorera (80), Tiburón martillo (200), Gran blanco (380) y Megalodón (600) |
 
+En el **Entreno** vale cualquier filtro que muestre los mismos paquetes que la solución. Se rechazan los atajos por número de paquete (`frame.number in {…}`), que acertarían sin aprender nada. No da XP, para que los niveles sigan midiendo el curso.
+
 Una prueba resuelve cada reto con su solución de referencia contra su captura. Otra lo hace desde la interfaz, reto a reto, hasta ganar las 8 insignias.
 
 ## <img src="docs/assets/icons/compass.svg" width="20" height="20" valign="middle"/> Herramientas de analista
 
 | | Herramienta | Comportamiento |
 |---|---|---|
-| <img src="docs/assets/icons/flask-conical.svg" width="18"/> | **Filtros de visualización** | 136 campos con la semántica de Wireshark 4.x: `==` sobre cualquier valor, `in {80, 443}`, rangos, `contains`, `matches` y funciones. Autocompletado con `Tab`. Si el filtro falla, explica el error, marca su posición y sugiere el campo que quizá querías («¿Querías decir…?»). |
+| <img src="docs/assets/icons/flask-conical.svg" width="18"/> | **Filtros de visualización** | 137 campos con la semántica de Wireshark 4.x: `==` sobre cualquier valor, `in {80, 443}`, rangos, `contains`, `matches` y funciones. Autocompletado con `Tab`. Si el filtro falla, explica el error, marca su posición y sugiere el campo que quizá querías («¿Querías decir…?»). |
+| <img src="docs/assets/icons/brain-circuit.svg" width="18"/> | **Asistente de filtros** | Reglas propias sobre el filtro ya analizado y la captura abierta, sin IA ni red. Explica el filtro en palabras (ES/EN) y detecta 19 errores típicos. La barra se pone amarilla cuando el filtro es válido pero probablemente no es lo que quieres. En el Entreno avisa del problema sin dar la solución. |
 | <img src="docs/assets/icons/sparkles.svg" width="18"/> | **Información experta** (`E`) | Mensajes y severidades de Wireshark: `Connection reset (RST)` es *Warning* y `Connection establish request (SYN)` es *Chat*. Salta a cada paquete y permite filtrarlos. |
 | <img src="docs/assets/icons/book-open.svg" width="18"/> | **Objetos HTTP** | Cuerpos reconstruidos con host, tipo, tamaño y nombre seguro. La vista previa muestra texto (nunca interpreta el HTML de la captura) y permite descargar. |
 | <img src="docs/assets/icons/lock-keyhole.svg" width="18"/> | **Credenciales** | HTTP Basic, FTP y NTLMSSP, con salto al campo exacto del árbol. |
@@ -286,6 +303,13 @@ Una prueba resuelve cada reto con su solución de referencia contra su captura. 
 ## <img src="docs/assets/icons/image.svg" width="20" height="20" valign="middle"/> Capturas
 
 <table>
+<tr>
+<td width="50%"><img src="docs/capturas/entreno.webp" alt="Entreno de filtros con el progreso, las pestañas Todos, Sin hacer y Repasar y las tarjetas de los niveles 1 y 2"/><br/><sub><b>Entreno</b> · 64 ejercicios en 8 niveles, con lo que queda por repasar</sub></td>
+<td width="50%"><img src="docs/capturas/entreno-corregido.webp" alt="Ejercicio de HTTP resuelto: el filtro en verde, los tres errores del servidor y la explicación"/><br/><sub><b>Ejercicio resuelto</b> · qué has pedido, por qué es correcto y <code>Enter</code> para seguir</sub></td>
+</tr>
+<tr>
+<td colspan="2"><img src="docs/capturas/asistente.webp" alt="Laboratorio libre con un filtro de tcpdump escrito: el asistente explica que es sintaxis de captura y propone el filtro de visualización equivalente"/><br/><sub><b>Asistente</b> · reconoce la sintaxis de tcpdump y propone el filtro equivalente; encima, la zona para soltar tu captura</sub></td>
+</tr>
 <tr>
 <td width="50%"><img src="docs/capturas/modulo-1.webp" alt="Módulo 1 con la lección, el diagrama de escalera y Wireshark al lado"/><br/><sub><b>Módulo 1</b> · lección con diagrama de escalera y Wireshark al lado</sub></td>
 <td width="50%"><img src="docs/capturas/experto.webp" alt="Información experta del módulo 6"/><br/><sub><b>Información experta</b> · avisos y severidades del módulo 6</sub></td>
@@ -312,11 +336,13 @@ Una prueba resuelve cada reto con su solución de referencia contra su captura. 
 </table>
 
 <p align="center">
-  <img src="docs/capturas/movil-pestanas.webp" alt="Módulo 1 en el móvil con la barra de pestañas abajo" width="260"/>
+  <img src="docs/capturas/movil-entreno.webp" alt="Entreno de filtros en el móvil" width="200"/>
   &nbsp;&nbsp;
-  <img src="docs/capturas/movil-mas.webp" alt="Hoja Más con el perfil, glosario, acerca de, ajustes, ayuda y atajos" width="260"/>
+  <img src="docs/capturas/movil-pestanas.webp" alt="Módulo 1 en el móvil con la barra de pestañas abajo" width="200"/>
   &nbsp;&nbsp;
-  <img src="docs/capturas/movil.webp" alt="Inicio en el móvil" width="260"/>
+  <img src="docs/capturas/movil-mas.webp" alt="Hoja Más con el perfil, glosario, acerca de, ajustes, ayuda y atajos" width="200"/>
+  &nbsp;&nbsp;
+  <img src="docs/capturas/movil.webp" alt="Inicio en el móvil" width="200"/>
   <br/><sub><b>Móvil</b> · barra de pestañas abajo y hoja «Más» con perfil, glosario, acerca de, ajustes, ayuda y atajos (se cierra arrastrando)</sub>
 </p>
 
@@ -332,12 +358,14 @@ Siguiendo los principios de Emil Kowalski y el diseño de Apple:
 | Buscador | Adaptado de Pin UI. La píldora se abre en tarjeta en 560 ms (recorte que crece desde la píldora, con el arranque suave de la curva). El contenido entra 140 ms después y las filas, escalonadas cada 45 ms. La lámina se desliza en 240 ms bajo la fila activa y la papelera aparece en 220 ms. Una fila quitada se pliega en 260 ms y el contador de categorías rueda en 320 ms. Al cerrar, todo vuelve a la píldora. |
 | Hoja «Más» (móvil) | Sale desde abajo con la curva de cajón (420 ms). Se arrastra 1:1 con el dedo (hacia arriba se resiste) y se cierra si pasas el 40 % de su altura o si la lanzas rápido. Si no, vuelve en 240 ms. |
 | Botones | Se hunden al pulsarlos, entre el 94 % y el 98,5 % de su tamaño según la pieza (los pequeños, más). |
+| Zona para soltar | Adaptada de Pin UI. Al arrastrar una captura sobre la página, la zona crece un 2 % y sus bordes laten hacia dentro. Al soltar se convierte en una píldora con el resultado y vuelve sola. |
+| Pestañas líquidas | Adaptadas de Pin UI. Una gota se estira de la pestaña antigua a la nueva; con movimiento reducido, cambia sin viaje. |
 | Cambio de vista | El contenido entra en 240 ms con `ease-out`. |
 | Nivel y XP | El nivel da un pequeño salto con muelle (450 ms) cada vez que sumas XP. |
 | Portada | La ilustración se acerca muy despacio (36 s, ida y vuelta) para dar profundidad. |
 | Movimiento reducido | Sin desplazamientos ni bucles. Las transiciones del lateral son instantáneas, el tema cambia sin gota ni lluvia, el buscador solo se funde y la ilustración de la portada queda quieta. |
 
-Oscuro casi negro frío (`#0b0d11` / `#12151b`) o claro gris perla (`#f3f5f8` / `#ffffff`), con un solo acento azul (`#6cb2ff` en oscuro y `#143f94` en claro). Tipografía del sistema (SF Pro en Apple) y monoespaciada del sistema para paquetes, bytes y filtros. Iconos solo de **Lucide**.
+Oscuro casi negro frío (`#0b0d11` / `#12151b`) o claro gris perla (`#f3f5f8` / `#ffffff`), con un solo acento, azul por defecto (`#6cb2ff` en oscuro y `#143f94` en claro) y seis más para elegir: cian, turquesa, violeta, rosa, ámbar y carmesí, todos con contraste de texto de 7:1 o más en los dos temas. Tipografía del sistema (SF Pro en Apple) y monoespaciada del sistema para paquetes, bytes y filtros. Iconos solo de **Lucide**.
 
 ## <img src="docs/assets/icons/rocket.svg" width="20" height="20" valign="middle"/> Arranque rápido
 
@@ -359,10 +387,11 @@ npm run build          # src/ → dist/index.html y megalodon.html
 |---|---|
 | `npm run build` | Genera `dist/index.html` y `megalodon.html` (idénticos) con la CSP calculada. |
 | `node scripts/build.mjs --check` | Falla si los HTML no corresponden a `src/` (lo usa la CI). |
-| `npm run test:engine` | Motor e idioma (`node:test`, sin navegador). |
+| `npm run test:engine` | Motor, idioma, Entreno y asistente (`node:test`, sin navegador). |
+| `npm run test:tshark` | Ejecuta 425 filtros en tshark y en Megalodon y compara los paquetes. Necesita `tshark` instalado; si no está, lo dice y no falla. |
 | `npm run test:e2e` | Aplicación en Chromium: curso completo, herramientas, armazón, CSP y accesibilidad. |
-| `npm test` | Todo lo anterior. |
-| `node scripts/capturas.mjs` | Regenera las capturas de este README a partir de `dist/`. |
+| `npm test` | Compilación, motor y e2e, con las e2e repartidas en tres procesos (`E2E_JOBS`). `E2E_ONLY='axe'` repite solo las que casen. |
+| `node scripts/capturas.mjs` | Regenera las capturas de este README a partir de `dist/`. Con `PW_CHROMIUM` usa un Chrome ya instalado, igual que las e2e. |
 | `git tag vX.Y.Z && git push origin vX.Y.Z` | Publica la Release con `megalodon.html` y su SHA-256 adjuntos (workflow `release`). Se niega si la etiqueta, `package.json`, la aplicación, la insignia y `CHANGELOG.md` no dicen la misma versión. |
 
 ## <img src="docs/assets/icons/network.svg" width="20" height="20" valign="middle"/> Arquitectura
@@ -372,8 +401,8 @@ flowchart LR
     subgraph SRC[src/]
       T[index.html<br/>plantilla]
       C[styles.css<br/>tokens, claro y oscuro]
-      E[engine/*.js<br/>paquetes, escenarios,<br/>disector, filtros, análisis]
-      K[(content/*.js<br/>módulos, lecciones,<br/>retos, glosario)]
+      E[engine/*.js<br/>paquetes, escenarios,<br/>disector, filtros,<br/>asistente, análisis]
+      K[(content/*.js<br/>módulos, lecciones, retos,<br/>ejercicios, glosario)]
       A[app/00…90-*.js<br/>interfaz y ES/EN]
       I[assets/<br/>póster AVIF y WebP]
     end
@@ -406,8 +435,10 @@ flowchart LR
 |---|---|---|
 | Motor (`engine.test.mjs`) | 18 | Las 8 capturas se generan, se disecan y son deterministas. Exportar a pcap/pcapng y releer conserva cada byte. **Los 58 retos tienen solución comprobable** contra su captura, y las respuestas derivadas (avisos, intervalo del beacon, Base64 exfiltrado, firma ZIP) se recalculan desde los paquetes. Los 60 «Pruébalo» compilan y muestran paquetes. También comprueba la sintaxis de filtros de Wireshark 4.x, la información experta, los objetos HTTP, las credenciales, el flujo UDP, el checksum RFC 1071, el informe DFIR sin secretos, las reglas Suricata/Sigma saneadas y la importación con límites, truncados hostiles y enlaces raw IP/Linux cooked. |
 | Idioma (`i18n.test.mjs`) | 5 | Español e inglés tienen las mismas claves. Los ocho módulos tienen título, subtítulo e insignia en inglés. **Cada error del motor de filtros** y **cada etiqueta del árbol de detalle de los 578 paquetes** están traducidos, sin restos en español. |
-| E2E (`e2e.mjs`) | 26 | **El curso completo se resuelve desde la interfaz** (58 retos y 8 insignias). También cubre: <ul><li>herramientas de analista, buscar e ir al paquete, formato de tiempo, flujo UDP y descarga del informe DFIR y de reglas Suricata desde la vista filtrada, en ES/EN y móvil;</li><li>buscador: nace de la píldora, guarda y quita recientes (papelera, `Supr`, «Borrar todo» y «Restaurar»), filtra por categorías y devuelve el foco;</li><li>perfil: guardado, lateral, inglés, texto que nunca es HTML, vaciarlo sin perder el progreso y el peor caso (nombre de 60 caracteres sin espacios a 1280 y 390 px);</li><li>«Acerca de»: los 13 proyectos, enlaces `https` con `noopener noreferrer`, «Estás aquí» y versión;</li><li>efectos de tema: gota centrada en el botón, lluvia, interrupción sin restos y movimiento reducido;</li><li>portada sin barra con los controles sobre la ilustración;</li><li>portada: la ilustración carga, el tiburón queda a la derecha del título a 1280, 1440 y 1920 px (también con la barra plegada) y se queda quieta con movimiento reducido;</li><li>barra lateral plegable (`[`, ratón y estado guardado);</li><li>interruptores de idioma y de tema;</li><li>móvil con la hoja «Más» y su cierre arrastrando;</li><li>CSP estricta y red bloqueada.</li></ul> |
-| Accesibilidad (dentro de `e2e.mjs`) | — | axe-core (WCAG 2.2 A/AA) da **cero violaciones** en: <ul><li>8 vistas (también perfil y «Acerca de») y el buscador abierto, a 1280 y 390 px, en claro y oscuro;</li><li>los diálogos de análisis;</li><li>la barra lateral plegada;</li><li>la interfaz en inglés;</li><li>la hoja «Más».</li></ul> |
+| Entreno y asistente (`entreno.test.mjs`) | 12 | Las 64 soluciones aciertan, los 16 filtros rotos lo están de verdad y las pistas no regalan valores. El asistente explica en ES/EN y **cada arreglo que propone funciona** en su captura. También el contraste de los siete acentos y que existan todos los iconos. |
+| E2E (`e2e.mjs`) | 33 | **El curso completo se resuelve desde la interfaz** (58 retos y 8 insignias). También cubre: <ul><li>Entreno: comprobar y pasar al siguiente con el teclado, pistas, «Repasar», filtros rotos e inglés;</li><li>asistente, zona para soltar capturas (válida, inválida y al arrastrar) y color de acento;</li><li>las IP de la lista enteras a 1440, 1280, 1100 y 390 px;</li><li>herramientas de analista, buscar e ir al paquete, formato de tiempo, flujo UDP y descarga del informe DFIR y de reglas Suricata desde la vista filtrada, en ES/EN y móvil;</li><li>buscador: nace de la píldora, guarda y quita recientes (papelera, `Supr`, «Borrar todo» y «Restaurar»), filtra por categorías y devuelve el foco;</li><li>perfil: guardado, lateral, inglés, texto que nunca es HTML, vaciarlo sin perder el progreso y el peor caso (nombre de 60 caracteres sin espacios a 1280 y 390 px);</li><li>«Acerca de»: los 13 proyectos, enlaces `https` con `noopener noreferrer`, «Estás aquí» y versión;</li><li>efectos de tema: gota centrada en el botón, lluvia, interrupción sin restos y movimiento reducido;</li><li>portada sin barra con los controles sobre la ilustración;</li><li>portada: la ilustración carga, el tiburón queda a la derecha del título a 1280, 1440 y 1920 px (también con la barra plegada) y se queda quieta con movimiento reducido;</li><li>barra lateral plegable (`[`, ratón y estado guardado);</li><li>interruptores de idioma y de tema;</li><li>móvil con la hoja «Más» y su cierre arrastrando;</li><li>CSP estricta y red bloqueada.</li></ul> |
+| Accesibilidad (dentro de `e2e.mjs`) | — | axe-core (WCAG 2.2 A/AA) da **cero violaciones** en: <ul><li>10 vistas (también Entreno, perfil y «Acerca de») y el buscador abierto, a 1280 y 390 px, en claro y oscuro;</li><li>los diálogos de análisis y los Ajustes;</li><li>la barra lateral plegada;</li><li>la interfaz en inglés;</li><li>la hoja «Más».</li></ul> |
+| Contraste con Wireshark (`tshark.mjs`) | 425 filtros | Aparte de la suite y de la CI: exporta las 8 capturas, ejecuta cada filtro del curso, del Entreno y de la chuleta en **tshark 4.2.2** y compara los números de paquete. Resultado del 22-12-2026: 0 diferencias, salvo 11 filtros con `http.request.uri`, donde Megalodon sigue a Wireshark 4.4 (el campo también aparece en las respuestas). |
 
 La [integración continua](.github/workflows/tests.yml) ejecuta todo en cada *push* y *pull request* y comprueba que los HTML están al día.
 
@@ -423,14 +454,16 @@ Detalle en [ROADMAP.md](ROADMAP.md).
 - [x] 1.3.2 · Logo nuevo, favicon y más aire en la portada
 - [x] 1.4.0 · Perfil configurable, «Acerca de» con el ecosistema, tema con gota y buscador nuevo
 - [x] 1.4.1 · Prueba de los efectos de tema estable en la CI
-- [ ] 1.4.x · Lecciones, retos, glosario y campos en inglés, revisados a mano
+- [ ] Lecciones, retos y glosario en inglés, revisados a mano
 - [x] 1.5.0 · Informe DFIR de tu captura, reglas Suricata/Sigma sugeridas e importación endurecida
-- [ ] 1.6.0 · Más capturas: SMB y movimiento lateral, VoIP/SIP y DHCP spoofing
+- [x] 1.6.0 · Entreno de filtros, asistente en vivo, filtros contrastados con tshark y colores de acento
+- [ ] 1.7.0 · Más capturas: SMB y movimiento lateral, VoIP/SIP y DHCP spoofing
 
 ## <img src="docs/assets/icons/triangle-alert.svg" width="20" height="20" valign="middle"/> Limitaciones conocidas
 
-- **Contenido en español.** La interfaz está entera en inglés, con el árbol de detalle con las etiquetas de Wireshark. Pero las lecciones, los enunciados, las pistas, el glosario y las descripciones de los campos siguen en español, y la interfaz lo avisa.
-- **Subconjunto de Wireshark.** Hay 136 campos y los protocolos de las capturas del curso. Una captura propia con otros protocolos se ve hasta la capa que el disector conoce.
+- **Contenido en español.** La interfaz está entera en inglés, con el árbol de detalle con las etiquetas de Wireshark. También lo están el Entreno, el asistente y las descripciones de los campos. Pero las lecciones, los enunciados y las pistas de los módulos y el glosario siguen en español, y la interfaz lo avisa.
+- **Subconjunto de Wireshark.** Hay 137 campos y los protocolos de las capturas del curso. Una captura propia con otros protocolos se ve hasta la capa que el disector conoce.
+- **El asistente trabaja con reglas.** Reconoce los errores que tiene programados, no cualquier error, y no sabe qué buscas. Si no dice nada, no significa que el filtro sea el que necesitas.
 - **Sin captura en vivo.** El navegador no puede escuchar la interfaz de red; para eso está Wireshark.
 - **Importación acotada.** Se leen capturas Ethernet, raw IP y Linux cooked de hasta 64 MB y 100.000 paquetes. Otros tipos de enlace y protocolos fuera del disector no se interpretan por completo.
 - **Reglas sugeridas, no producción.** Las reglas Suricata/Sigma derivan de indicadores observados y pueden necesitar ajuste de campos, umbrales y contexto antes de usarlas en un sensor real.
@@ -447,22 +480,25 @@ megalodon/
 │   ├── engine/                 Motor sin DOM
 │   │   ├── net.js              Constructores de tramas y checksums
 │   │   ├── scenarios.js        Las 8 capturas, con semilla fija
-│   │   ├── fields.js           136 campos de filtro
+│   │   ├── fields.js           137 campos de filtro
 │   │   ├── dissect.js          Disector, árbol de detalle y rangos de bytes
 │   │   ├── filter.js           Filtros de visualización y autocompletado
 │   │   ├── stats.js            Conversaciones, endpoints, jerarquía, E/S y flujos
 │   │   ├── analyze.js          Información experta, objetos HTTP, credenciales y flujo UDP
+│   │   ├── coach.js            Asistente: explica, detecta errores y compara paquetes
 │   │   └── report.js           Informe DFIR y reglas Suricata/Sigma sugeridas
-│   ├── content/                Módulos, lecciones y retos; chuleta, glosario y atajos
+│   ├── content/                Módulos, lecciones y retos; ejercicios (drills.js), chuleta, glosario y atajos
 │   ├── app/                    Interfaz
 │   │   ├── 00-iconos.js        Iconos Lucide en línea
 │   │   ├── 05-i18n.js          Textos en español e inglés
 │   │   ├── 10-state.js         Progreso, XP, niveles e insignias
 │   │   ├── 20-ui.js            Diálogos, avisos y portapapeles
+│   │   ├── 25-pinui.js         Pestañas líquidas y zona para soltar capturas
 │   │   ├── 30-workspace.js     Espacio tipo Wireshark y árbol en inglés
 │   │   ├── 40-dialogs.js       Seguir flujo, estadísticas y herramientas de analista
 │   │   ├── 45-ladder.js        Diagrama de escalera del saludo TCP
 │   │   ├── 50-views.js         Inicio, módulos, laboratorio, chuleta y glosario
+│   │   ├── 55-entreno.js       Entreno de filtros: niveles y ejercicio
 │   │   ├── 60-perfil.js        Perfil configurable y «Acerca de» con el ecosistema
 │   │   ├── 80-fx.js            Cambio de tema con gota, lluvia o fundido (View Transitions)
 │   │   ├── 85-search.js        Buscador: la píldora que se abre en tarjeta
@@ -471,7 +507,7 @@ megalodon/
 │
 ├── 📦 dist/index.html          La aplicación generada (igual que megalodon.html)
 ├── 🛠️ scripts/                  build.mjs · capturas.mjs
-├── 🧪 tests/                    engine · i18n · e2e · load
+├── 🧪 tests/                    engine · i18n · entreno · e2e · tshark · load
 ├── 📄 docs/                     Capturas, cabecera e iconos del README
 ├── 🎨 .claude/skills/           Skills de diseño: impeccable, ui-ux-pro-max y las de Emil Kowalski
 └── ⚙️ .github/workflows/        tests.yml · pages.yml
@@ -490,7 +526,7 @@ Megalodon es un proyecto independiente, sin relación con la Wireshark Foundatio
 Componentes de terceros:
 
 - iconos de [Lucide](https://lucide.dev) (ISC);
-- el interruptor de tema y el buscador se adaptan de [Pin UI](https://github.com/shadcn-labs/Pin-UI) (MIT, © Rachit Thakur), reescritos sin React ni Motion;
+- el interruptor de tema, el buscador, la zona para soltar, las pestañas líquidas y las tarjetas de nivel se adaptan de [Pin UI](https://github.com/shadcn-labs/Pin-UI) (MIT, © Rachit Thakur), reescritos sin React ni Motion;
 - logotipos de [Simple Icons](https://simpleicons.org) (CC0) en la tabla `megalodon.yaml`, cuyas marcas pertenecen a sus titulares;
 - [Playwright](https://playwright.dev) y [axe-core](https://github.com/dequelabs/axe-core), solo para las pruebas.
 

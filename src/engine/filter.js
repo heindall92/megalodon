@@ -3,6 +3,8 @@
    (por eso «tcp.port != 80» no muestra ARP, pero «!(tcp.port == 80)» sí); «matches» ignora mayúsculas. */
 const F_OPS = { '==': 'eq', 'eq': 'eq', '!=': 'ne', 'ne': 'ne', '===': 'all_eq', '!==': 'any_ne', '>': 'gt', 'gt': 'gt', '<': 'lt', 'lt': 'lt', '>=': 'ge', 'ge': 'ge', '<=': 'le', 'le': 'le', 'contains': 'contains', 'matches': 'matches', '~': 'matches', 'in': 'in', '&': 'bitand' };
 const F_FUNCS = { len: 'u', lower: 's', upper: 's', count: 'u' };
+/* Tope de cada campo entero, como en Wireshark: «tcp.port == 65536» es un error, no un filtro sin resultados */
+const F_MAX = { 'tcp.port': 65535, 'tcp.srcport': 65535, 'tcp.dstport': 65535, 'udp.port': 65535, 'udp.srcport': 65535, 'udp.dstport': 65535, 'udp.length': 65535, 'ip.ttl': 255, 'ip.proto': 255, 'ip.id': 65535, 'ip.len': 65535, 'eth.type': 65535, 'tcp.window_size_value': 65535, 'icmp.type': 255, 'arp.opcode': 65535, 'dns.id': 65535, 'dns.qry.type': 65535, 'tls.handshake.type': 255, 'tls.record.content_type': 255 };
 class FilterError extends Error { constructor(msg, pos, len = 1) { super(msg); this.pos = pos; this.len = len; } }
 
 function fLex(src) {
@@ -31,6 +33,7 @@ function fLex(src) {
     const dd = w.indexOf('..'); if (dd > 0) w = w.slice(0, dd);
     i += w.length;
     const lw = w.toLowerCase();
+    if (w !== lw && (['and', 'or', 'xor', 'not'].includes(lw) || (F_OPS[lw] && /^[a-z]+$/.test(lw)))) throw new FilterError(`«${w}» va en minúsculas: escribe «${lw}»`, s, w.length);
     if (['and', 'or', 'xor'].includes(lw)) toks.push({ k: 'log', v: lw === 'and' ? '&&' : lw === 'or' ? '||' : '^^', s, e: i });
     else if (lw === 'not') toks.push({ k: 'not', v: '!', s, e: i });
     else if (F_OPS[lw] && /^[a-z]+$/.test(lw)) toks.push({ k: 'op', v: lw, s, e: i });
@@ -63,7 +66,7 @@ function parseFilter(src) {
     const fieldOf = t => { if (!FIELDS[t.v]) throw unknown(t); used.add(t.v); return t.v; };
     const unknown = t => { const sug = suggestField(t.v); return new FilterError(`«${t.v}» no es un campo ni un protocolo conocido${sug ? `. ¿Querías decir «${sug}»?` : ''}`, t.s, t.e - t.s); };
     function primary() {
-      if (eat('(')) { const x = orExpr(); expect(')', '«)» para cerrar el paréntesis'); return x; }
+      if (eat('(')) { const x = orExpr(); expect(')', '«)» para cerrar el paréntesis'); return { ...x, paren: true }; }
       const t = peek();
       if (!t) throw new FilterError('El filtro termina antes de tiempo', text.length, 1);
       if (t.k === 'log' || t.k === 'op') throw new FilterError(`«${t.v}» necesita algo a su izquierda`, t.s, t.e - t.s);
@@ -73,6 +76,7 @@ function parseFilter(src) {
         throw unknown({ v: left.v, s: left.s, e: left.e });
       }
       const o = peek();
+      if (o && o.k === '[') throw new FilterError('Los trozos de bytes «campo[inicio:longitud]» existen en Wireshark, pero este laboratorio no los interpreta', o.s, 1);
       if (!o || o.k !== 'op') return { k: 'exists', x: left };
       p++;
       const op = F_OPS[o.v];
@@ -88,25 +92,32 @@ function parseFilter(src) {
         return { k: 'in', x: left, set };
       }
       if ((op === 'contains' || op === 'matches') && !['s', 'p'].includes(left.t) && left.t !== 'mac') throw new FilterError(`«${o.v}» solo funciona con campos de texto; ${left.field || left.fn} es numérico`, o.s, o.e - o.s);
-      if (op === 'matches') { const v = expect('str', 'una expresión regular entre comillas tras «matches»'); let re; try { re = new RegExp(v.v, 'i'); } catch { throw new FilterError('La expresión regular no es válida', v.s, v.e - v.s); } return { k: 'cmp', op, x: left, v: re }; }
-      if (op === 'contains' && left.t === 'p') { const v = peek(); if (!v || !['str', 'word'].includes(v.k)) throw new FilterError('Falta el texto a buscar tras «contains»', o.e, 1); p++; return { k: 'cmp', op, x: left, v: { s: v.v } }; }
+      if (op === 'bitand' && !['u', 'b'].includes(left.t)) throw new FilterError(`«&» compara bits y solo funciona con números; para unir dos condiciones usa «&&»`, o.s, o.e - o.s);
+      if (op === 'matches') { const v = expect('str', 'una expresión regular entre comillas tras «matches»'); let re; try { re = new RegExp(v.v.replace(/^\(\?i\)/, ''), 'i'); } catch { throw new FilterError('La expresión regular no es válida', v.s, v.e - v.s); } return { k: 'cmp', op, x: left, v: re }; }
+      if (op === 'contains' && left.t === 'p') { const v = peek(); if (!v || !['str', 'word'].includes(v.k)) throw new FilterError('Falta el texto a buscar tras «contains»', o.e, 1); p++; return { k: 'cmp', op, x: left, v: { s: v.k === 'word' ? hexBytes(v.v) : v.v, hex: v.k === 'word' && hexBytes(v.v) !== v.v ? v.v : undefined } }; }
       return { k: 'cmp', op, x: left, v: valueTok(left), opTok: o };
     }
     function valueTok(left) {
       const t = peek();
       if (!t || !['word', 'str'].includes(t.k)) { const at = t || { s: text.length, e: text.length + 1 }; throw new FilterError(`Falta el valor con el que comparar ${left.field || ''}`.trim(), at.s, at.e - at.s); }
-      if (t.k === 'word' && FIELDS[t.v]) { p++; used.add(t.v); return { field: t.v, t: FIELDS[t.v].t }; }
-      p++; return coerce(left.t, t);
+      if (t.k === 'word' && FIELDS[t.v]) {
+        const kind = x => ('ub'.includes(x) ? 'n' : x);
+        if (kind(FIELDS[t.v].t) !== kind(left.t)) throw new FilterError(`«${left.field || left.fn}» y «${t.v}» son de tipos distintos: no se pueden comparar`, t.s, t.e - t.s);
+        p++; used.add(t.v); return { field: t.v, t: FIELDS[t.v].t };
+      }
+      p++; return coerce(left.t, t, left);
     }
-    function coerce(type, t) {
+    function coerce(type, t, left) {
       const v = t.v, bad = why => new FilterError(why, t.s, t.e - t.s);
       if (type === 'u' || type === 'f' || type === 'b') {
         if (type === 'b' && /^(true|false)$/i.test(v)) return { n: /^true$/i.test(v) ? 1 : 0 };
         const n = /^0x[0-9a-f]+$/i.test(v) ? parseInt(v, 16) : /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : NaN;
-        if (t.k === 'str' || Number.isNaN(n)) throw bad(`«${v}» no es un número válido para este campo`);
+        if (t.k === 'str' || Number.isNaN(n) || (type !== 'f' && !Number.isInteger(n)) || (type !== 'f' && /\./.test(v))) throw bad(`«${v}» no es un número válido para este campo`);
+        if (left && F_MAX[left.field] && n > F_MAX[left.field]) throw bad(`«${v}» es demasiado grande para ${left.field}: el máximo es ${F_MAX[left.field]}`);
         return { n };
       }
       if (type === 'ip') {
+        if (t.k === 'str') throw bad(`Las direcciones IP van sin comillas: escribe ${v}`);
         const m = v.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?:\/(\d{1,2}))?$/);
         if (!m || m.slice(1, 5).some(x => +x > 255) || (m[5] && +m[5] > 32)) throw bad(`«${v}» no es una dirección IPv4 válida (p. ej. 192.168.56.10 o 192.168.56.0/24)`);
         const bits = m[5] === undefined ? 32 : +m[5];
@@ -125,6 +136,8 @@ function parseFilter(src) {
   }
 }
 
+/* Bytes sueltos como en Wireshark: «tcp contains 47:45:54» busca los bytes 0x47 0x45 0x54, es decir, GET */
+function hexBytes(w) { return /^[0-9a-f]{2}([:.-][0-9a-f]{2})+$/i.test(w) ? w.split(/[:.-]/).map(h => String.fromCharCode(parseInt(h, 16))).join('') : w; }
 function ipNum(s) { return s.split('.').reduce((a, x) => a * 256 + +x, 0) >>> 0; }
 function valuesOf(x, pkt) {
   if (x.k === 'fn') {
@@ -133,7 +146,8 @@ function valuesOf(x, pkt) {
     if (x.fn === 'len') return vs.map(v => String(v).length);
     return vs.map(v => x.fn === 'lower' ? String(v).toLowerCase() : String(v).toUpperCase());
   }
-  if (x.t === 'p') { const r = pkt.layers && pkt.layers[x.field]; if (!r) return []; let o = ''; for (let i = r[0]; i < r[1]; i++) o += String.fromCharCode(pkt.b[i]); return [o]; }
+  // como en Wireshark, buscar en un protocolo mira su cabecera y todo lo que lleva dentro: «tcp contains "GET"» encuentra la petición
+  if (x.t === 'p') { const r = pkt.layers && pkt.layers[x.field]; if (!r) return []; let o = ''; for (let i = r[0]; i < pkt.b.length; i++) o += String.fromCharCode(pkt.b[i]); return [o]; }
   return pkt.f[x.field] || [];
 }
 function cmpOne(op, a, v, t) {

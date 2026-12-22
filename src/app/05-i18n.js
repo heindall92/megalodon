@@ -1,11 +1,11 @@
 /* Megalodon · textos de la interfaz. El contenido de las lecciones está en español; la interfaz, en español e inglés. */
 const STRINGS = {
   es: {
-    skip: 'Saltar al contenido', home: 'Inicio', modules: 'Módulos', lab: 'Laboratorio', cheat: 'Chuleta', glossary: 'Glosario',
+    skip: 'Saltar al contenido', home: 'Inicio', modules: 'Módulos', train: 'Entreno', lab: 'Laboratorio', cheat: 'Chuleta', glossary: 'Glosario',
     search: 'Buscar', searchPh: 'Busca módulos, filtros, campos o términos…', help: 'Ayuda', shortcuts: 'Atajos de teclado', settings: 'Ajustes',
     themeToLight: 'Cambiar a modo claro', themeToDark: 'Cambiar a modo oscuro', menu: 'Menú', close: 'Cerrar', cancel: 'Cancelar',
     filterPh: 'Filtro de visualización…  ( / )', apply: 'Aplicar', clear: 'Borrar filtro', follow: 'Seguir flujo TCP', stats: 'Estadísticas',
-    open: 'Abrir captura', exportPcapng: 'Exportar .pcapng', exportPcap: 'Exportar .pcap', colorize: 'Colores', no: 'N.º', time: 'Tiempo', src: 'Origen', dst: 'Destino',
+    exportPcapng: 'Exportar .pcapng', exportPcap: 'Exportar .pcap', colorize: 'Colores', no: 'N.º', time: 'Tiempo', src: 'Origen', dst: 'Destino',
     proto: 'Protocolo', len: 'Long.', info: 'Info', packets: 'Paquetes', displayed: 'Mostrados', noPacket: 'Selecciona un paquete para ver su detalle.', bytes: 'Bytes',
     detail: 'Detalle del paquete', packetList: 'Lista de paquetes', hexView: 'Bytes del paquete', applyAsFilter: 'Aplicar como filtro', relSeq: 'Seq relativos',
     validFilter: 'Filtro válido', emptyResult: 'Ningún paquete cumple este filtro.', lesson: 'Lección', tasks: 'Retos', wireshark: 'Wireshark',
@@ -21,11 +21,11 @@ const STRINGS = {
     moduleDone: '¡Módulo completado!', badgeEarned: 'Has ganado la insignia', next: 'Siguiente módulo', back: 'Volver', notFound: 'Esta página no existe.',
   },
   en: {
-    skip: 'Skip to content', home: 'Home', modules: 'Modules', lab: 'Lab', cheat: 'Cheat sheet', glossary: 'Glossary',
+    skip: 'Skip to content', home: 'Home', modules: 'Modules', train: 'Training', lab: 'Lab', cheat: 'Cheat sheet', glossary: 'Glossary',
     search: 'Search', searchPh: 'Search modules, filters, fields or terms…', help: 'Help', shortcuts: 'Keyboard shortcuts', settings: 'Settings',
     themeToLight: 'Switch to light mode', themeToDark: 'Switch to dark mode', menu: 'Menu', close: 'Close', cancel: 'Cancel',
     filterPh: 'Display filter…  ( / )', apply: 'Apply', clear: 'Clear filter', follow: 'Follow TCP Stream', stats: 'Statistics',
-    open: 'Open capture', exportPcapng: 'Export .pcapng', exportPcap: 'Export .pcap', colorize: 'Colors', no: 'No.', time: 'Time', src: 'Source', dst: 'Destination',
+    exportPcapng: 'Export .pcapng', exportPcap: 'Export .pcap', colorize: 'Colors', no: 'No.', time: 'Time', src: 'Source', dst: 'Destination',
     proto: 'Protocol', len: 'Length', info: 'Info', packets: 'Packets', displayed: 'Displayed', noPacket: 'Select a packet to see its details.', bytes: 'Bytes',
     detail: 'Packet details', packetList: 'Packet list', hexView: 'Packet bytes', applyAsFilter: 'Apply as filter', relSeq: 'Relative seq',
     validFilter: 'Valid filter', emptyResult: 'No packet matches this filter.', lesson: 'Lesson', tasks: 'Challenges', wireshark: 'Wireshark',

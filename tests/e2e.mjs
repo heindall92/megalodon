@@ -11,7 +11,13 @@ const URL0 = 'file://' + fileURLToPath(new URL('../dist/index.html', import.meta
 
 let pass = 0, fail = 0;
 const results = [];
+// E2E_SHARD=1/3 ejecuta solo un tercio de las pruebas: son independientes, así que ./run_tests.sh las reparte en paralelo
+const [SH_K, SH_N] = (process.env.E2E_SHARD || '1/1').split('/').map(Number);
+const ONLY = process.env.E2E_ONLY ? new RegExp(process.env.E2E_ONLY, 'i') : null;   // E2E_ONLY='axe.*390' repite solo las que casen
+let nth = 0;
 async function t(name, fn) {
+  if (ONLY && !ONLY.test(name)) return;
+  if (nth++ % SH_N !== SH_K - 1) return;
   const t0 = Date.now();
   try { await fn(); pass++; results.push(`ok   ${name} (${Date.now() - t0} ms)`); }
   catch (e) { fail++; results.push(`FAIL ${name}\n     ${String(e && e.stack || e).split('\n').slice(0, 3).join('\n     ')}`); }
@@ -37,7 +43,7 @@ const axe = async (p, label) => {
   assert(!v.length, `${label}: ${v.join(' · ')}`);
 };
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
 
 await t('la CSP es estricta y no hay recursos externos', async () => {
   const html = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
@@ -423,7 +429,7 @@ await t('móvil: sin lateral, barra de pestañas abajo y hoja «Más» con perfi
   await p.click('#tabbar [data-nav="lab"]'); await p.waitForSelector('.lab');
   assert(await p.getAttribute('#tabbar [data-nav="lab"]', 'aria-current') === 'page', 'Lab activo');
   await p.click('[data-more]'); await p.waitForSelector('.more-list');
-  assert((await p.$$('.more-list > *')).length === 6, 'seis entradas');
+  assert((await p.$$('.more-list > *')).length === 7, 'siete entradas');
   assert(/Configura tu perfil/.test(await p.textContent('.more-acct')), 'entrada del perfil');
   await p.click('.more-list [data-a="settings"]');
   await p.waitForFunction(() => /Ajustes/.test(document.querySelector('#dlg h2')?.textContent || ''));
@@ -514,10 +520,118 @@ await t('curso completo: los 58 retos se resuelven desde la interfaz y se ganan 
   await p.close2();
 });
 
+await t('entreno: Enter comprueba, Enter otra vez pasa al siguiente y se guarda si hubo ayuda', async () => {
+  const p = await page(browser, { hash: '#/entreno' });
+  assert((await p.$$('.tk')).length === 8 && (await p.$$('.tk-l li')).length === 64, '8 niveles y 64 ejercicios');
+  await p.click('.tr-sum .btn'); await p.waitForSelector('.dr');
+  await p.waitForFunction(() => document.activeElement?.matches('.finput'));
+  const type = async v => { await p.fill('.finput', v); await p.press('.finput', 'Enter'); };
+  await type('dns');
+  await p.waitForSelector('.dr-card .task-fb.bad');
+  assert(/Te faltan 4 \(todos son/.test(await p.textContent('.dr-card .task-fb')) && /Te sobran 2/.test(await p.textContent('.dr-card .task-fb')), 'qué falta y qué sobra');
+  await type('frame.number in {1, 2, 5, 6}');
+  assert(/solo sirve en esta captura/.test(await p.textContent('.dr-card .task-fb')), 'atajo por número rechazado');
+  await type('arp');
+  await p.waitForSelector('.dr-card .task-fb.ok');
+  await p.press('.finput', 'Enter');
+  await p.waitForFunction(() => location.hash === '#/entreno/a2');
+  await p.waitForFunction(() => /Muestra solo el tráfico FTP/.test(document.querySelector('#dr-q')?.textContent || ''));
+  await p.click('[data-sol]');
+  assert(/ftp/.test(await p.textContent('.hint.sol')), 'solución a la vista');
+  await type('ftp'); await p.waitForSelector('.dr-card .task-fb.ok');
+  assert(await p.evaluate(() => { const t = JSON.parse(localStorage.getItem('megalodon.v1')).train; return t.a1 === 2 && t.a2 === 1; }), 'sin ayuda 2, con ayuda 1');
+  assert(await p.evaluate(() => S.xp()) === 0, 'el Entreno no da XP');
+  await p.goto(URL0 + '#/entreno'); await p.reload(); await p.waitForSelector('.tk');
+  await p.click('#trt-rev');
+  assert((await p.$$('.tk-l li:not([hidden])')).length === 1 && await p.isVisible('.tk-l li[data-s="1"]'), 'Repasar enseña solo el que tuvo ayuda');
+  await p.keyboard.press('ArrowLeft');
+  assert(await p.getAttribute('#trt-todo', 'aria-selected') === 'true', 'pestañas con flechas');
+  assert(!p.errors.length, p.errors.join(' | '));
+  await p.close2();
+});
+
+await t('entreno en inglés: arreglar un filtro roto, con la barra en amarillo y sin que el asistente dé la solución', async () => {
+  const p = await page(browser, { hash: '#/entreno/c7' });
+  await p.click('[data-lang="en"]'); await p.waitForFunction(() => /You want the packets with RST/.test(document.querySelector('#dr-q')?.textContent || ''));
+  assert(await p.inputValue('.finput') === 'tcp.flags.reset', 'el filtro roto ya está escrito');
+  assert(await p.getAttribute('.fbar', 'data-state') === 'warn', 'amarillo');
+  const c = await p.textContent('.coach');
+  assert(/alone only asks whether the field exists/.test(c) && !/== 1/.test(c), `asistente sin solución: ${c}`);
+  await p.fill('.finput', 'tcp.flags.reset == 1'); await p.press('.finput', 'Enter');
+  await p.waitForSelector('.dr-card .task-fb.ok');
+  assert(/Correct/.test(await p.textContent('.dr-card .task-fb')), 'respuesta en inglés');
+  assert(!p.errors.length, p.errors.join(' | '));
+  await p.close2();
+});
+
+await t('asistente: explica mientras escribes, propone y se apaga en Ajustes; el texto nunca es HTML', async () => {
+  const p = await page(browser, { hash: '#/lab?cap=m2' });
+  await p.fill('.finput', 'http.request.method == "get"');
+  await p.waitForFunction(() => /el método HTTP es «get»/.test(document.querySelector('.coach').textContent) && /lower\(http\.request\.method\)/.test(document.querySelector('.coach').textContent));
+  await p.fill('.finput', 'host 192.168.56.20 and port 80');
+  await p.waitForFunction(() => /ip\.addr == 192\.168\.56\.20 && tcp\.port == 80/.test(document.querySelector('.coach').textContent));
+  await p.fill('.finput', 'http.host == "<img src=x onerror=alert(1)>"');
+  await p.waitForFunction(() => /<img/.test(document.querySelector('.coach').textContent));
+  assert(await p.locator('.coach img').count() === 0, 'escapado');
+  await p.press('.finput', 'Escape'); await p.click('[data-settings]'); await p.click('[data-sw="coach"]'); await p.keyboard.press('Escape');
+  await p.waitForFunction(() => document.querySelector('.coach').hidden);
+  assert(!p.errors.length, p.errors.join(' | '));
+  await p.close2();
+});
+
+await t('zona para soltar: abre una captura, avisa de un fichero que no lo es y reacciona al arrastrar', async () => {
+  const p = await page(browser, { hash: '#/lab' });
+  const cap = await p.evaluate(() => Array.from(writePcapng(SCENARIOS.m4())));
+  await p.setInputFiles('.dz [data-file]', { name: 'mia.pcapng', mimeType: 'application/octet-stream', buffer: Buffer.from(cap) });
+  await p.waitForSelector('.dz[data-phase="done"]');
+  assert(/12 paquetes/.test(await p.textContent('.dz-pill')), 'cuenta los paquetes');
+  assert(/mia\.pcapng/.test(await p.$eval('#lab-cap', s => s.selectedOptions[0].textContent)), 'selector con tu captura');
+  await p.waitForSelector('.dz[data-phase="idle"]', { timeout: 5000 });
+  const drag = (type, bytes) => p.evaluate(([ty, b]) => { const d = new DataTransfer(); d.items.add(new File([new Uint8Array(b)], 'nota.pcap')); document.body.dispatchEvent(new DragEvent(ty, { dataTransfer: d, bubbles: true, cancelable: true })); }, [type, bytes]);
+  await drag('dragenter', [1]);
+  assert(await p.getAttribute('.dz', 'data-phase') === 'over', 'se abre al arrastrar');
+  await drag('drop', [1, 2, 3, 4, 5, 6, 7, 8]);
+  await p.waitForSelector('.dz[data-phase="fail"]');
+  assert(/No se ha podido abrir/.test(await p.textContent('.dz-pill')), 'dice que no');
+  assert(/12/.test(await p.textContent('[data-count]')), 'la captura anterior sigue abierta');
+  assert(!p.errors.length, p.errors.join(' | '));
+  await p.close2();
+});
+
+await t('color de acento: se elige en Ajustes, cambia la interfaz y se recuerda sin parpadeo', async () => {
+  const p = await page(browser, { hash: '#/entreno' });
+  await p.click('[data-settings]');
+  await p.check('[name="set-accent"][value="violeta"]', { force: true });
+  assert(await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()) === '#c0aaff', 'violeta oscuro');
+  await p.reload(); await p.waitForSelector('#main h1');
+  assert(await p.evaluate(() => document.documentElement.dataset.accent) === 'violeta', 'recordado');
+  await p.close2();
+});
+
+await t('lista de paquetes: las IP se leen enteras en 1440, 1280 y 390 px', async () => {
+  for (const [w, hash] of [[1440, '#/m/m2'], [1100, '#/m/m2'], [1280, '#/m/m2'], [1280, '#/entreno/d1'], [390, '#/entreno/d1'], [1280, '#/lab?cap=m8']]) {
+    const p = await page(browser, { viewport: { width: w, height: 844 }, hash });
+    const cut = await p.$$eval('.pbody .c-s, .pbody .c-d', els => els.filter(e => /^\d+\.\d+\.\d+\.\d+$/.test(e.textContent) && e.scrollWidth > e.clientWidth).map(e => e.textContent));
+    assert(!cut.length, `${w} ${hash}: cortadas ${cut.slice(0, 3)}`);
+    assert(await p.evaluate(() => document.querySelector('[data-apply]').getBoundingClientRect().right <= document.querySelector('.ws').getBoundingClientRect().right), `Aplicar entero a ${w} ${hash}`);
+    assert(await p.evaluate(() => document.documentElement.scrollWidth) <= w, `sin desbordar a ${w}`);
+    await p.close2();
+  }
+});
+
+await t('pestañas del módulo: la gota sigue a la activa y la barra no tapa el texto', async () => {
+  const p = await page(browser, { hash: '#/m/m1' });
+  const gap = () => p.evaluate(() => { const b = document.querySelector('.lq-l i').getBoundingClientRect(), on = document.querySelector('.mod-side [aria-selected="true"]').getBoundingClientRect(); return Math.abs(b.left - on.left) + Math.abs(b.width - on.width); });
+  await p.waitForTimeout(400); assert(await gap() < 2, `gota en la activa (${await gap()})`);
+  assert(await p.evaluate(() => document.querySelector('.mod-side .seg').getBoundingClientRect().bottom <= document.querySelector('#pan-lesson').getBoundingClientRect().top), 'sin solaparse');
+  await p.click('#tab-tasks'); await p.waitForTimeout(700); assert(await gap() < 2, `gota en la nueva (${await gap()})`);
+  await p.close2();
+});
+
 for (const theme of ['dark', 'light']) await t(`axe 0 infracciones en los diálogos nuevos · ${theme === 'dark' ? 'oscuro' : 'claro'}`, async () => {
   const p = await page(browser, { hash: '#/lab?cap=m6', theme, axe: true });
   try {
-    for (const open of [() => p.click('[data-expert]'), () => p.click('[data-objects]'), async () => { await p.click('[data-objects]'); await p.click('.dlg [aria-label="Ver robots.txt"]'); }, () => p.click('[data-creds]'), () => p.click('[data-find]'), async () => { await p.keyboard.press('s'); await p.click('#st-ends'); }, () => p.click('[data-export]')]) {
+    for (const open of [() => p.click('[data-expert]'), () => p.click('[data-objects]'), async () => { await p.click('[data-objects]'); await p.click('.dlg [aria-label="Ver robots.txt"]'); }, () => p.click('[data-creds]'), () => p.click('[data-find]'), async () => { await p.keyboard.press('s'); await p.click('#st-ends'); }, () => p.click('[data-export]'), () => p.click('[data-settings]')]) {
       await open(); await p.waitForTimeout(350);
       await axe(p, 'diálogo');
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);
@@ -538,7 +652,7 @@ await t('axe 0 infracciones · lateral plegado, inglés y hoja «Más»', async 
 
 for (const [w, h] of [[1280, 800], [390, 844]]) for (const theme of ['dark', 'light']) {
   await t(`axe 0 infracciones · ${w} px · ${theme === 'dark' ? 'oscuro' : 'claro'}`, async () => {
-    for (const hash of ['', '#/modulos', '#/m/m1', '#/lab', '#/chuleta', '#/glosario', '#/perfil', '#/acerca']) {
+    for (const hash of ['', '#/modulos', '#/m/m1', '#/entreno', '#/entreno/g8', '#/lab', '#/chuleta', '#/glosario', '#/perfil', '#/acerca']) {
       const p = await page(browser, { viewport: { width: w, height: h }, theme, hash, axe: true });
       try {
         await p.waitForTimeout(300);

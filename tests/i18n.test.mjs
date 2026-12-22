@@ -12,7 +12,8 @@ const SPANISH = /[áéíóúñ¿«»]|\b(falta|el|la|del|para|campo|valor|se esp
 
 const BAD = ['ip.src = 1', 'tcp.port | 80', 'ip.addr == 999.1.1.1', 'tcp.port == abc', 'htp', 'tcp.flg == 2', 'tcp.port in {80 443}', 'tcp.port in {}',
   'http == 1', 'tcp.port == 80 http', 'tcp.port contains "a"', '(tcp', 'ip.src ==', 'eth.addr == zz', 'http.host matches "("', 'http.host == "abc',
-  '&& tcp', 'len(tcp', 'len(tcp.len', 'tcp.port in 80', 'tcp.port #', 'http contains', 'http.host matches 1'];
+  '&& tcp', 'len(tcp', 'len(tcp.len', 'tcp.port in 80', 'tcp.port #', 'http contains', 'http.host matches 1',
+  'tcp AND http', 'tcp.port EQ 80', 'tcp[13] == 2', 'tcp & http', 'tcp.port == http', 'tcp.port == 65536', 'ip.addr == "10.0.0.1"'];
 
 test('cada error del filtro tiene traducción inglesa', () => {
   const seen = new Set();

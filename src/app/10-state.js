@@ -10,6 +10,8 @@ const BONUS_MODULE = 20;
 const PROFILE_KINDS = ['student', 'pro', 'teacher', 'self', 'switch'];
 const PROFILE_ROLES = ['pentester', 'soc', 'sysadmin', 'network', 'dev', 'auditor', 'grc', 'student', 'other'];
 const PROFILE_COLORS = ['azul', 'turquesa', 'verde', 'ambar', 'coral', 'violeta'];
+/* Color de acento de la interfaz (Ajustes). Los valores están en styles.css; las pruebas comprueban su contraste */
+const ACCENTS = ['azul', 'cian', 'turquesa', 'violeta', 'rosa', 'ambar', 'carmesi'];
 const PROFILE_MAX = { name: 60, roleOther: 40 };
 const cleanText = (v, n) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
 const cleanProfile = o => {
@@ -24,10 +26,12 @@ const cleanProfile = o => {
 };
 const RECENT_MAX = 6;
 const cleanRecent = a => (Array.isArray(a) ? [...new Set(a.filter(x => typeof x === 'string' && x.length < 300))].slice(0, RECENT_MAX) : []);
+/* Entreno: 1 = resuelto con ayuda (queda para repasar), 2 = resuelto sin ayuda */
+const cleanTrain = o => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k, v]) => drillById(k) && (v === 1 || v === 2)));
 const S = (() => {
-  const base = () => ({ v: 1, done: {}, hints: {}, badges: {}, profile: cleanProfile(), recent: [], settings: { theme: 'system', lang: 'es', relative: true, colorize: true, themeFx: 'drop' } });
+  const base = () => ({ v: 1, done: {}, hints: {}, badges: {}, profile: cleanProfile(), recent: [], train: {}, settings: { theme: 'system', lang: 'es', accent: 'azul', coach: true, relative: true, colorize: true, themeFx: 'drop' } });
   let st = base();
-  try { const raw = localStorage.getItem(STORE_KEY); if (raw) { const o = JSON.parse(raw); if (o && o.v === 1) st = { ...base(), ...o, profile: cleanProfile(o.profile), recent: cleanRecent(o.recent), settings: { ...base().settings, ...(o.settings || {}) } }; } } catch { /* almacenamiento no disponible: se trabaja en memoria */ }
+  try { const raw = localStorage.getItem(STORE_KEY); if (raw) { const o = JSON.parse(raw); if (o && o.v === 1) st = { ...base(), ...o, profile: cleanProfile(o.profile), recent: cleanRecent(o.recent), train: cleanTrain(o.train), settings: { ...base().settings, ...(o.settings || {}) } }; } } catch { /* almacenamiento no disponible: se trabaja en memoria */ }
   const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch { /* sin persistencia */ } };
   const listeners = new Set();
   const emit = () => listeners.forEach(f => f());
@@ -42,6 +46,8 @@ const S = (() => {
     removeRecent(id) { st.recent = st.recent.filter(x => x !== id); save(); },
     setRecent(list) { st.recent = cleanRecent(list); save(); },
     setProfile(k, v) { st.profile = cleanProfile({ ...st.profile, [k]: v }); save(); emit(); return st.profile; },
+    train: id => st.train[id] || 0,
+    setTrain(id, v) { if (v > (st.train[id] || 0)) { st.train[id] = v; save(); emit(); } },
     hintsUsed: id => st.hints[id] || 0,
     useHint(id) { st.hints[id] = (st.hints[id] || 0) + 1; save(); },
     isDone: id => !!st.done[id],
@@ -56,4 +62,6 @@ const S = (() => {
     reset() { const keep = st.settings, me = st.profile; st = base(); st.settings = keep; st.profile = me; save(); emit(); },
   };
 })();
+/* Resumen del Entreno, entero o de un nivel: hechos, sin ayuda y para repasar */
+const trainProgress = lv => { const ds = DRILLS.filter(d => !lv || d.id[0] === lv), done = ds.filter(d => S.train(d.id)).length, clean = ds.filter(d => S.train(d.id) === 2).length; return { total: ds.length, done, clean, review: done - clean }; };
 const modProgress = m => { const done = m.tasks.filter(x => S.isDone(x.id)).length; return { done, total: m.tasks.length, pct: Math.round(100 * done / m.tasks.length) }; };

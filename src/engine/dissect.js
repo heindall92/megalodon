@@ -17,6 +17,7 @@ const DNS_T = { 1: 'A', 2: 'NS', 5: 'CNAME', 6: 'SOA', 12: 'PTR', 15: 'MX', 16: 
 const DHCP_T = { 1: 'Discover', 2: 'Offer', 3: 'Request', 4: 'Decline', 5: 'ACK', 6: 'NAK', 7: 'Release', 8: 'Inform' };
 const TLS_CT = { 20: 'Change Cipher Spec', 21: 'Alert', 22: 'Handshake', 23: 'Application Data' };
 const TLS_HS = { 1: 'Client Hello', 2: 'Server Hello', 4: 'New Session Ticket', 8: 'Encrypted Extensions', 11: 'Certificate', 15: 'Certificate Verify', 16: 'Client Key Exchange', 20: 'Finished' };
+const SUITES = { 0x1301: 'TLS_AES_128_GCM_SHA256', 0x1302: 'TLS_AES_256_GCM_SHA384', 0x1303: 'TLS_CHACHA20_POLY1305_SHA256', 0xc02b: 'TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256', 0xc02c: 'TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384', 0xc02f: 'TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256', 0xc030: 'TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384' };
 const SMB_CMD = { 0: 'Negotiate Protocol', 1: 'Session Setup', 2: 'Session Logoff', 3: 'Tree Connect', 4: 'Tree Disconnect', 5: 'Create', 6: 'Close', 8: 'Read', 9: 'Write', 16: 'GetInfo' };
 const NT_ST = { 0: 'STATUS_SUCCESS', 0xc0000016: 'STATUS_MORE_PROCESSING_REQUIRED', 0xc000006d: 'STATUS_LOGON_FAILURE', 0xc0000022: 'STATUS_ACCESS_DENIED' };
 const HTTP_RE = /^(GET|POST|PUT|DELETE|HEAD|OPTIONS|PATCH|CONNECT|TRACE) \S+ HTTP\/\d\.\d$/;
@@ -206,7 +207,7 @@ function dissectAll(raw, opts = {}) {
           q += l;
         }
       }
-      if (retrans) { const an = node(n, '[Análisis SEQ/ACK]', o, 0); node(an, '[Este segmento es una retransmisión]', o, 0, 'tcp.analysis.retransmission', 1); }
+      if (retrans) { const an = node(n, '[Análisis SEQ/ACK]', o, 0); node(an, '[Este segmento es una retransmisión]', o, 0, 'tcp.analysis.retransmission', 1); set('tcp.analysis.flags', 1); }
       if (len) { node(n, `Datos TCP (${len} bytes)`, p, len, 'tcp.payload', text(b, p, Math.min(end, p + 256))); }
       P.info = `${retrans ? '[TCP Retransmission] ' : ''}${sp} → ${dp} [${flagStr}] Seq=${rs}${fl & 16 ? ` Ack=${ra}` : ''} Win=${scaled} Len=${len}${optInfo.length ? ' ' + optInfo.join(' ') : ''}`;
       if (!len || retrans) return;
@@ -386,13 +387,14 @@ function dissectAll(raw, opts = {}) {
       P.info = parts.join(', ');
     }
 
+    function suite(n, p) { const cs = be16(b, p); node(n, `Cipher Suite: ${SUITES[cs] || 'Unknown'} (0x${hx(cs, 4)})`, p, 2, 'tls.handshake.ciphersuite', cs); }
     function hello(n, h, e, ht, stream, cb) {
       let p = h + 2; const rnd = Array.from(b.subarray(p, p + 32), x => hx(x)).join('');
       node(n, `Versión: 0x${hx(be16(b, h), 4)}`, h, 2);
       node(n, `Random: ${rnd}`, p, 32); p += 32;
       const sl = b[p]; node(n, `Longitud del Session ID: ${sl}`, p, 1); p += 1 + sl;
-      if (ht === 1) { const cl = be16(b, p); node(n, `Cipher Suites (${cl / 2} suites)`, p, cl + 2); p += 2 + cl; p += 1 + b[p]; }
-      else { const cs = be16(b, p); node(n, `Cipher Suite: 0x${hx(cs, 4)}${cs === 0x1301 ? ' (TLS_AES_128_GCM_SHA256)' : ''}`, p, 2, 'tls.handshake.ciphersuite', cs); p += 3; }
+      if (ht === 1) { const cl = be16(b, p); const cn = node(n, `Cipher Suites (${cl / 2} suites)`, p, cl + 2); for (let q = p + 2; q < p + 2 + cl; q += 2) suite(cn, q); p += 2 + cl; p += 1 + b[p]; }
+      else { suite(n, p); p += 3; }
       if (p + 2 > e) return cb('');
       const el = be16(b, p), ee = Math.min(e, p + 2 + el); p += 2;
       let sni = '';
@@ -417,7 +419,9 @@ function dissectAll(raw, opts = {}) {
       node(null, `NetBIOS Session Service (longitud ${(b[o + 1] << 16) | be16(b, o + 2)})`, o, 4);
       const n = node(null, 'SMB2 (Server Message Block Protocol version 2)', h, end - h);
       const hn = node(n, 'Cabecera SMB2', h, 64);
-      node(hn, `Estado NT: ${NT_ST[st] || '0x' + hx(st, 8)} (0x${hx(st, 8)})`, h + 8, 4, 'smb2.nt_status', st);
+      // SMB 3.x: en las peticiones ese hueco es «Channel Sequence»; el estado solo existe en las respuestas
+      if (!resp) node(hn, `Channel Sequence: ${rd16(b, h + 8)}`, h + 8, 2);
+      else node(hn, `Estado NT: ${NT_ST[st] || '0x' + hx(st, 8)} (0x${hx(st, 8)})`, h + 8, 4, 'smb2.nt_status', st);
       node(hn, `Orden: ${SMB_CMD[cmd] || cmd} (${cmd})`, h + 12, 2, 'smb2.cmd', cmd);
       node(hn, `Flags: ${resp ? 'Respuesta' : 'Petición'}`, h + 16, 4);
       node(hn, `Message ID: ${mid}`, h + 24, 8); node(hn, `Tree ID: 0x${hx(tree, 8)}`, h + 36, 4);
