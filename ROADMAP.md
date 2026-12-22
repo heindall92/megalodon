@@ -34,8 +34,9 @@
 ## 1.4.1 · Prueba estable ✅
 - [x] La e2e de los efectos de tema espera al cambio que aplica la View Transition
 
-## 1.4.x · Contenido en inglés
-- [ ] Lecciones, enunciados, pistas, glosario y descripciones de campos en inglés (revisados a mano, no traducción automática)
+## Sin versión · Contenido en inglés
+- [x] Descripciones de campos en inglés (1.6.0)
+- [ ] Lecciones, enunciados, pistas y glosario en inglés (revisados a mano, no traducción automática)
 
 ## 1.5.0 · Informe DFIR de tu captura ✅
 - [x] Importar tu propia captura en el laboratorio libre con límites probados de 64 MB y 100.000 paquetes, longitudes hostiles rechazadas y enlaces Ethernet, raw IP y Linux cooked
@@ -43,7 +44,13 @@
 - [x] Reglas Suricata y Sigma sugeridas desde indicadores DNS, TLS SNI y hosts HTTP validados y saneados
 - [x] Pruebas de motor y e2e de descarga, idioma, móvil y axe para la superficie nueva
 
-## 1.6.0 · Más capturas
+## 1.6.0 · Entreno, asistente y filtros contrastados ✅
+- [x] Entreno de 64 ejercicios con solución comprobada, 16 de ellos filtros rotos, y «Repasar»
+- [x] Asistente en vivo: explica el filtro, detecta errores y dice qué falta o sobra
+- [x] La barra rechaza lo que Wireshark rechaza; 425 filtros contrastados con tshark 4.2
+- [x] Zona para soltar capturas y pestañas líquidas (Pin UI), siete colores de acento e IP legibles en cualquier ancho
+
+## 1.7.0 · Más capturas
 - [ ] Módulo de SMB y movimiento lateral (PsExec visto en el tráfico)
 - [ ] Módulo de VoIP/SIP y de DHCP spoofing
 - [ ] Cada reto nuevo con su solución comprobada en `tests/engine.test.mjs`

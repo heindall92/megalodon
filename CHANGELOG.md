@@ -4,6 +4,31 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado
 
 ## [Sin publicar]
 
+## [1.6.0] - 2026-12-22
+
+### Añadido
+- **Entreno de filtros** (`#/entreno`): 64 ejercicios en 8 niveles (protocolos, direcciones IP, puertos y banderas TCP, HTTP, buscar texto, DNS y TLS, ataques web, Directorio Activo y SOC), en español e inglés. En 16 hay que arreglar un filtro roto. `Enter` comprueba y `Enter` otra vez pasa al siguiente. Lo resuelto con ayuda queda en «Repasar». No da XP.
+- **Asistente de filtros** (`src/engine/coach.js`): explica en palabras lo que pide el filtro, detecta errores típicos y propone un arreglo cuando lo hay. La barra tiene un tercer estado, amarillo: válido, pero seguramente no es lo que quieres. Se apaga en Ajustes.
+- **Al fallar un reto de filtro** se dice qué tienen en común los paquetes que faltan o que sobran.
+- **Zona para soltar capturas** en el laboratorio, **pestañas líquidas** y **tarjetas de nivel**, adaptadas de Pin UI (MIT).
+- **Siete colores de acento** en Ajustes, con contraste de 7:1 o más en claro y oscuro.
+- Campo `tcp.analysis.flags` (137 en total) y descripciones de los campos en inglés.
+- `npm run test:tshark`: ejecuta 425 filtros en tshark y en Megalodon y compara los paquetes.
+
+### Corregido
+- **La barra daba por buenos filtros que Wireshark rechaza:** operadores en mayúsculas (`tcp AND http`), valores fuera de rango (`tcp.port == 65536`), IP entre comillas, comparar un campo con un protocolo, `&` entre protocolos y rebanadas de bytes (`tcp[13] == 2`), entre otros. Ahora salen en rojo y con el motivo.
+- **`tcp contains` y otros protocolos no encontraban nada.** Ahora buscan en los bytes desde el inicio de la capa hasta el final del paquete, como Wireshark, y admiten hexadecimal (`tcp contains 47:45:54`).
+- **Disección:** faltaban las suites de cifrado del Client Hello, y `smb2.nt_status` aparecía en las peticiones, donde ese hueco es otro campo.
+- **Las IP se cortaban en la lista de paquetes** con poco ancho, y dos equipos distintos parecían el mismo. Ahora se leen enteras, y en el móvil la lista se desplaza a lo ancho.
+- El botón «Aplicar» se salía de su caja a 1100 px, y los retos de tipo test mostraban un hueco en lugar del icono.
+
+### Cambiado
+- En el móvil, «Entreno» ocupa el sitio de «Chuleta» en la barra de pestañas; la chuleta pasa a «Más».
+- `run_tests.sh` reparte las e2e en tres procesos. `E2E_ONLY` repite solo las que casen y `PW_CHROMIUM` usa un Chrome ya instalado.
+
+### Pruebas
+- 68 pruebas (35 de `node:test` y 33 e2e), frente a 49. Son nuevas 12 del Entreno y el asistente y 7 e2e. axe cubre además el Entreno y los Ajustes.
+
 ## [1.5.0] - 2026-12-08
 
 ### Añadido
