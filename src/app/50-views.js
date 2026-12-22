@@ -33,6 +33,7 @@ function viewHome(main) {
     <div class="stat card"><span class="stat-ic">${ic('target')}</span><div><p class="stat-v"><span class="num">${solved}</span> / ${total}</p><p class="stat-l">${L('retos resueltos', 'challenges solved')}</p></div></div>
     <div class="stat card"><span class="stat-ic">${ic('award')}</span><div><p class="stat-v"><span class="num">${badges}</span> / ${MODULES.length}</p><p class="stat-l">${L('insignias', 'badges')}</p></div></div>
   </section>
+  <section class="wrap" aria-labelledby="tr-t"><a class="tr-home card" href="#/entreno${trainProgress().done ? `/${nextDrill().id}` : ''}"><span class="mic lg">${ic('dumbbell')}</span><div><h2 id="tr-t">${L('Entreno de filtros', 'Filter training')}</h2><p class="muted">${L(`${DRILLS.length} ejercicios cortos para teclear, de ARP a Kerberos, con filtros rotos que arreglar.`, `${DRILLS.length} short typing exercises, from ARP to Kerberos, with broken filters to fix.`)}</p></div><span class="tr-hn"><b class="num">${trainProgress().done}</b> / ${DRILLS.length}</span>${ic('chevR')}</a></section>
   <section class="wrap" aria-labelledby="mods-t">
     <div class="sec-h"><h2 id="mods-t">${t('modules')}</h2><p class="muted">${L('Del primer SYN a los ataques web. Cada módulo trae su captura, una lección corta y retos con pistas.', 'From the first SYN to web attacks. Every module brings its own capture, a short lesson and challenges with hints.')}</p></div>
     <div class="mgrid">${MODULES.filter(m => !m.extra).map(modCard).join('')}</div>
@@ -107,15 +108,15 @@ function viewModule(main, { id, q }) {
   let refreshFilterPreview = () => {}, refreshSelPreview = () => {};
   const ws = new Workspace($('#pan-ws', main), { raw: SCENARIOS[m.cap](), name: capName(m.cap), onFilter: () => refreshFilterPreview(), onSelect: () => refreshSelPreview() });
   CUR_WS = ws;
+  const seg = $('.seg', main), lq = liquidTabs(seg);
   const setTab = k => {
     if (k === 'ws' && !isNarrow()) k = 'lesson';
     tab = k;
-    $$('.seg [role=tab]', main).forEach(b => { const on = b.dataset.tab === k; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+    $$('.seg [role=tab]', main).forEach(b => { const on = b.dataset.tab === k; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; }); lq.move();
     $('#pan-lesson', main).hidden = k !== 'lesson'; $('#pan-tasks', main).hidden = k !== 'tasks';
     main.querySelector('.mod').dataset.tab = k;
     if (k === 'ws') ws.renderRows(true);
   };
-  const seg = $('.seg', main);
   seg.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
   seg.addEventListener('keydown', e => {
     if (!['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
@@ -164,11 +165,11 @@ function viewModule(main, { id, q }) {
       if (!ws.filterText) return fb(card, 'bad', `${ic('info')}<span>${L('Escribe un filtro en la barra de Wireshark y pulsa', 'Type a filter in the Wireshark bar and press')} ${t('apply')} ${L('(o Enter).', '(or Enter).')}</span>`);
       const mine = new Set(ws.view.map(p => p.no)), ref = new Set(applyFilter(ws.pkts, task.ref).map(p => p.no));
       const allow = task.mode === 'covers' ? new Set(applyFilter(ws.pkts, task.allow).map(p => p.no)) : ref;
-      const missing = [...ref].filter(n => !mine.has(n)), extra = [...mine].filter(n => !allow.has(n));
-      if (!missing.length && !extra.length) return succeed(task, card);
+      const df = coachDiff(ws.pkts, [...mine], [...ref], LANG, [...allow]);
+      if (df.ok) return succeed(task, card);
       const parts = [L(`Tu filtro muestra <strong>${mine.size}</strong> paquetes${task.mode === 'covers' ? '' : `; la solución, <strong>${ref.size}</strong>`}.`, `Your filter shows <strong>${mine.size}</strong> packets${task.mode === 'covers' ? '' : `; the solution, <strong>${ref.size}</strong>`}.`)];
-      if (missing.length) parts.push(L(`Te faltan ${missing.length}.`, `${missing.length} missing.`));
-      if (extra.length) parts.push(L(`Te sobran ${extra.length} (por ejemplo, el n.º ${extra[0]}).`, `${extra.length} too many (for example, No. ${extra[0]}).`));
+      if (df.missingText) parts.push(esc(df.missingText));
+      if (df.extraText) parts.push(esc(df.extraText));
       fb(card, 'bad', `${ic('ko')}<span>${parts.join(' ')}</span>`);
     };
     if (task.type === 'packet') $('[data-check]', card).onclick = () => {
@@ -196,7 +197,7 @@ function viewModule(main, { id, q }) {
   });
   const onResize = () => { if (!isNarrow() && tab === 'ws') setTab('lesson'); };
   addEventListener('resize', onResize);
-  return () => { removeEventListener('resize', onResize); ws.destroy(); CUR_WS = null; };
+  return () => { removeEventListener('resize', onResize); lq.destroy(); ws.destroy(); CUR_WS = null; };
 }
 function taskCard(x, i) {
   const done = S.isDone(x.id), [tl, ti] = TASK_TYPES[x.type];
@@ -227,27 +228,28 @@ function viewLab(main, { q }) {
   const f = q.get('f') || '';
   if (f && !q.get('cap')) { const r = parseFilter(f); if (r.ok) cap = Object.keys(SCENARIOS).find(k => capPkts(k).some(r.test)) || cap; }
   main.innerHTML = `<div class="lab">
-    <div class="lab-h wrap-wide"><div><p class="eyebrow">${t('lab')}</p><h1>${L('Laboratorio libre', 'Free lab')}</h1></div>
-      <div class="row"><label class="sm" for="lab-cap">${t('captures')}</label><select id="lab-cap" class="sel">${MODULES.map(m => `<option value="${m.cap}" ${m.cap === cap ? 'selected' : ''}>${m.n}. ${esc(mT(m, 'title'))} (${capName(m.cap)})</option>`).join('')}<option value="__own" hidden>${L('Tu captura', 'Your capture')}</option></select></div>
+    <div class="lab-h wrap-wide"><div><p class="eyebrow">${t('lab')}</p><h1>${L('Laboratorio libre', 'Free lab')}</h1>
+      <div class="row"><label class="sm" for="lab-cap">${t('captures')}</label><select id="lab-cap" class="sel">${MODULES.map(m => `<option value="${m.cap}" ${m.cap === cap ? 'selected' : ''}>${m.n}. ${esc(mT(m, 'title'))} (${capName(m.cap)})</option>`).join('')}<option value="__own" hidden>${L('Tu captura', 'Your capture')}</option></select></div></div>
+      <div class="lab-dz"></div>
     </div>
     <div class="lab-ws wrap-wide"></div>
   </div>`;
-  const sel = $('#lab-cap', main);
-  const ws = new Workspace($('.lab-ws', main), { raw: SCENARIOS[cap](), name: capName(cap), filter: f, allowImport: true, onImport: name => { const o = sel.querySelector('[value=__own]'); o.hidden = false; o.textContent = `${L('Tu captura', 'Your capture')}: ${name}`; sel.value = '__own'; } });
+  const sel = $('#lab-cap', main), dz = dropZone($('.lab-dz', main), { onFile: f => ws.importFile(f) });
+  const ws = new Workspace($('.lab-ws', main), { raw: SCENARIOS[cap](), name: capName(cap), filter: f, onImport: name => { const o = sel.querySelector('[value=__own]'); o.hidden = false; o.textContent = `${L('Tu captura', 'Your capture')}: ${name}`; sel.value = '__own'; } });
   CUR_WS = ws;
   sel.onchange = () => { if (sel.value !== '__own') { ws.load(SCENARIOS[sel.value](), capName(sel.value)); history.replaceState(null, '', `#/lab?cap=${sel.value}`); } };
-  return () => { ws.destroy(); CUR_WS = null; };
+  return () => { dz.destroy(); ws.destroy(); CUR_WS = null; };
 }
 
 /* ---------- Chuleta ---------- */
 function viewCheat(main) {
-  main.innerHTML = `<div class="wrap page"><div class="sec-h"><p class="eyebrow">${t('cheat')}</p><h1>${L('Chuleta de filtros', 'Filter cheat sheet')}</h1><p class="muted">${L('Los filtros de visualización que más vas a usar. Cópialos o pruébalos directamente en el laboratorio.', 'The display filters you will use most. Copy them or try them straight in the lab.')}${LANG === 'en' ? ' Descriptions are in Spanish.' : ''}</p></div>
+  main.innerHTML = `<div class="wrap page"><div class="sec-h"><p class="eyebrow">${t('cheat')}</p><h1>${L('Chuleta de filtros', 'Filter cheat sheet')}</h1><p class="muted">${L('Los filtros de visualización que más vas a usar. Cópialos o pruébalos directamente en el laboratorio.', 'The display filters you will use most. Copy them or try them straight in the lab.')}${LANG === 'en' ? ' Filter descriptions are in Spanish.' : ''}</p></div>
     <div class="cgrid">${CHEATS.map(g => `<section class="card cs" aria-labelledby="cs-${esc(norm(g.h).replace(/\W+/g, '-'))}"><h2 id="cs-${esc(norm(g.h).replace(/\W+/g, '-'))}">${esc(mT(g, 'h'))}</h2><ul>${g.items.map(([f, d]) => {
       const real = !/\s{3}| vs /.test(f);
       return `<li><div class="cs-f"><code>${esc(f)}</code><p>${esc(d)}</p></div><div class="cs-a">${real ? `<button class="ibtn sm" type="button" data-copy="${esc(f)}" aria-label="${t('copy')}: ${esc(f)}">${ic('copy')}</button><a class="ibtn sm" href="#/lab?f=${encodeURIComponent(f)}" aria-label="${L('Probar en el laboratorio', 'Try in the lab')}: ${esc(f)}">${ic('play')}</a>` : ''}</div></li>`;
     }).join('')}</ul></section>`).join('')}</div>
     <section class="card cs fields"><h2>${L('Todos los campos del laboratorio', 'Every field in the lab')}</h2><p class="muted sm">${L('Escribe cualquiera en la barra de filtros: el autocompletado los conoce todos.', 'Type any of them in the filter bar: autocomplete knows them all.')}</p>
-      <div class="tbl-wrap" tabindex="0" role="region" aria-label="${L('Campos de filtro', 'Filter fields')}"><table class="tbl"><caption class="vh">${L('Campos de filtro', 'Filter fields')}</caption><thead><tr><th scope="col">${L('Campo', 'Field')}</th><th scope="col">${L('Tipo', 'Type')}</th><th scope="col">${L('Qué es', 'What it is')}</th></tr></thead><tbody>${FIELD_DEFS.map(([n, ty, d]) => `<tr><td><code>${n}</code></td><td class="sm muted">${(LANG === 'en' ? { p: 'protocol', u: 'number', b: 'boolean', s: 'text', ip: 'IPv4', mac: 'MAC', f: 'decimal' } : { p: 'protocolo', u: 'número', b: 'booleano', s: 'texto', ip: 'IPv4', mac: 'MAC', f: 'decimal' })[ty]}</td><td>${esc(d)}</td></tr>`).join('')}</tbody></table></div></section>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="${L('Campos de filtro', 'Filter fields')}"><table class="tbl"><caption class="vh">${L('Campos de filtro', 'Filter fields')}</caption><thead><tr><th scope="col">${L('Campo', 'Field')}</th><th scope="col">${L('Tipo', 'Type')}</th><th scope="col">${L('Qué es', 'What it is')}</th></tr></thead><tbody>${FIELD_DEFS.map(([n, ty, d]) => `<tr><td><code>${n}</code></td><td class="sm muted">${(LANG === 'en' ? { p: 'protocol', u: 'number', b: 'boolean', s: 'text', ip: 'IPv4', mac: 'MAC', f: 'decimal' } : { p: 'protocolo', u: 'número', b: 'booleano', s: 'texto', ip: 'IPv4', mac: 'MAC', f: 'decimal' })[ty]}</td><td>${esc(fieldDesc(n, d))}</td></tr>`).join('')}</tbody></table></div></section>
   </div>${siteFooter()}`;
   $$('[data-copy]', main).forEach(b => b.onclick = () => copyText(b.dataset.copy, b));
 }

@@ -10,6 +10,7 @@ const OUT = fileURLToPath(new URL('../docs/capturas/', import.meta.url));
 const DAY = 864e5, NOW = Date.UTC(2026, 10, 25, 12);
 const DEMO = { profile: { name: 'Lucía Navarro', kind: 'student', role: 'soc', color: 'turquesa' }, recent: ['mod:m3', 'flt:http.request.method == "POST"', 'glo:SYN', 'act:theme'],
   done: Object.fromEntries(['m1-syn', 'm1-port', 'm1-synack', 'm1-ack', 'm1-stream', 'm1-rst', 'm1-fin', 'm1-count', 'm2-req', 'm2-post', 'm2-ua', 'm2-err', 'm3-basic', 'm3-auth'].map((k, i) => [k, { xp: 10, at: NOW - [0, 0, 1, 2, 2, 2, 4, 7, 8, 8, 11, 15, 16, 22][i] * DAY }])) };
+const TRAIN = { ...DEMO, train: { a1: 2, a2: 2, a3: 2, a4: 2, a5: 1, a6: 2, a7: 2, a8: 2, b1: 2, b2: 2, b3: 1, b4: 2, c1: 2, c2: 2 } };
 const SHOTS = [
   { f: 'inicio-oscuro', w: 1280, h: 800, t: 0, init: DEMO },
   { f: 'inicio-claro', w: 1280, h: 800, t: 0, theme: 'light', init: DEMO },
@@ -20,6 +21,10 @@ const SHOTS = [
   { f: 'beacon', w: 1280, h: 800, t: 0, hash: '#/lab?cap=m8', act: async p => { await p.locator('.finput').fill('http.request && ip.dst == 203.0.113.66'); await p.locator('.finput').press('Enter'); await p.selectOption('[data-tfmt]', 'dview'); } },
   { f: 'lateral-plegado', w: 1280, h: 800, t: 0, hash: '#/m/m2', act: async p => { await p.keyboard.press('['); await p.hover('.side-nav [data-mod="m6"]'); } },
   { f: 'ingles-claro', w: 1280, h: 800, t: 0, theme: 'light', hash: '#/lab?cap=m3', act: async p => { await p.click('[data-lang="en"]'); await p.waitForSelector('.ws'); await p.waitForTimeout(3200); } },
+  { f: 'entreno', w: 1280, h: 800, t: 0, theme: 'light', hash: '#/entreno', init: TRAIN },
+  { f: 'entreno-corregido', w: 1280, h: 800, t: 0, hash: '#/entreno/d3', init: TRAIN, act: async p => { await p.fill('.finput', 'http.response.code >= 400'); await p.press('.finput', 'Enter'); await p.waitForSelector('.dr-card .task-fb'); } },
+  { f: 'asistente', w: 1280, h: 800, t: 0, theme: 'light', hash: '#/lab?cap=m6', act: async p => { await p.fill('.finput', 'host 192.168.56.20 and port 80'); await p.waitForFunction(() => /ip\.addr/.test(document.querySelector('.coach').textContent)); } },
+  { f: 'movil-entreno', w: 390, h: 844, t: 0, hash: '#/entreno', dsf: 2, init: TRAIN },
   { f: 'movil-pestanas', w: 390, h: 844, t: 0, hash: '#/m/m1', dsf: 2 },
   { f: 'movil-mas', w: 390, h: 844, t: 0, theme: 'light', hash: '#/chuleta', dsf: 2, init: DEMO, act: async p => { await p.click('[data-more]'); } },
   { f: 'perfil', w: 1280, h: 900, t: 0, theme: 'light', hash: '#/perfil', init: DEMO },
@@ -33,8 +38,9 @@ const SHOTS = [
     await p.evaluate(() => { const all = document.getAnimations(); all.forEach(a => a.pause()); const f = all.find(a => a.effect?.pseudoElement === '::view-transition-new(root)'); f.currentTime = f.effect.getTiming().delay + 150; document.querySelectorAll('.fx-ripple').forEach(r => r.getAnimations().forEach(a => { a.currentTime = 260; })); });
   }, nowait: true },
 ];
-const still = await chromium.launch({ args: ['--force-prefers-reduced-motion'] });   // la deriva lenta de la portada, quieta para la captura
-const moving = await chromium.launch();               // para captar el efecto de tema a mitad
+const EXE = process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {};
+const still = await chromium.launch({ ...EXE, args: ['--force-prefers-reduced-motion'] });   // la deriva lenta de la portada, quieta para la captura
+const moving = await chromium.launch(EXE);               // para captar el efecto de tema a mitad
 for (const s of SHOTS.filter(x => !process.env.ONLY || process.env.ONLY.split(",").includes(x.f))) {
   const b = s.motion ? moving : still;
   const ctx = await b.newContext({ viewport: { width: s.w, height: s.h }, deviceScaleFactor: s.dsf || 1, colorScheme: s.theme || 'dark' });

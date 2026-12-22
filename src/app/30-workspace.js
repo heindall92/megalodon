@@ -42,6 +42,12 @@ const FERR_EN = [
   [/^«(.*)» no es una dirección IPv4 válida \(p\. ej\. (.*) o (.*)\)$/, '“$1” is not a valid IPv4 address (e.g. $2 or $3)'],
   [/^«(.*)» no es una MAC válida \(p\. ej\. (.*)\)$/, '“$1” is not a valid MAC (e.g. $2)'],
   [/^Un protocolo no se compara con un valor: escribe solo su nombre, p\. ej\. «http»$/, 'A protocol is not compared with a value: write just its name, e.g. “http”'],
+  [/^«(.*)» va en minúsculas: escribe «(.*)»$/, '“$1” must be lowercase: type “$2”'],
+  [/^Los trozos de bytes .*$/, 'Byte slices “field[start:length]” exist in Wireshark, but this lab does not interpret them'],
+  [/^«&» compara bits .*$/, '“&” compares bits and only works with numbers; to join two conditions use “&&”'],
+  [/^«(.*)» y «(.*)» son de tipos distintos: no se pueden comparar$/, '“$1” and “$2” are different types: they cannot be compared'],
+  [/^«(.*)» es demasiado grande para (.*): el máximo es (.*)$/, '“$1” is too big for $2: the maximum is $3'],
+  [/^Las direcciones IP van sin comillas: escribe (.*)$/, 'IP addresses are not quoted: type $1'],
   [/^Falta un operador lógico \(«&&» o «\|\|»\) antes de «(.*)»$/, 'Missing a logical operator (“&&” or “||”) before “$1”'],
 ];
 const fErr = m => { if (LANG !== 'en' || !m) return m; for (const [re, en] of FERR_EN) if (re.test(m)) return m.replace(re, en); return m; };
@@ -85,6 +91,10 @@ const TREE_EN = [
   [/^ENCTYPE \(que acepta el cliente\): /, 'ENCTYPE: '], [/^etype del ticket: /, 'etype (ticket): '], [/^etype de enc-part: /, 'etype (enc-part): '],
 ];
 const treeLabel = l => { if (LANG !== 'en') return l; let out = l; for (const [re, en] of TREE_EN) out = out.replace(re, en); return out; };
+/* Descripción de un campo en el idioma de la interfaz: en inglés sale de los nombres del asistente */
+const fieldDesc = (n, d) => { if (LANG !== 'en') return d; const s = n === 'frame' ? 'the whole captured frame' : n === 'urlencoded-form' ? 'a submitted web form' : PROTO_NAMES[n] ? `${PROTO_NAMES[n]} protocol` : fieldText(n, 'en'); return s[0].toUpperCase() + s.slice(1); };
+const OP_EN = { '==': 'equal to', '!=': 'not equal to', '>': 'greater than', '<': 'less than', '>=': 'greater or equal', '<=': 'less or equal', contains: 'contains the text', matches: 'matches the regular expression (case-insensitive)', in: 'is in the set {…}', '&&': 'and also', '||': 'or' };
+const opDesc = (v, d) => (LANG === 'en' ? OP_EN[v] || '' : d);
 const treeKey = (node, depth) => depth + ':' + node.label.split(/[,:(\[]/)[0].trim();
 
 class Workspace {
@@ -95,16 +105,16 @@ class Workspace {
     this.colorize = S.get().settings.colorize; this.acItems = []; this.acIdx = -1;
     this.build();
     this.load(this.raw, this.name, opts.filter || '');
-    this.unsub = S.on(() => { const s = S.get().settings; if (s.relative !== this.relative) this.redissect(); if (s.colorize !== this.colorize) { this.colorize = s.colorize; this.syncColorBtn(); this.renderRows(true); } });
+    this.unsub = S.on(() => { const s = S.get().settings; if (s.relative !== this.relative) this.redissect(); if (s.colorize !== this.colorize) { this.colorize = s.colorize; this.syncColorBtn(); this.renderRows(true); } if (s.coach !== this.coachOn) this.coach(); });
   }
   build() {
-    const id = this.id, imp = this.opts.allowImport;
+    const id = this.id;
     this.host.innerHTML = `<section class="ws" aria-label="${t('wireshark')}">
       <div class="ws-bar">
         <div class="fbar" data-state="empty">
           <span class="fbar-ic" aria-hidden="true">${ic('filter')}</span>
           <label class="vh" for="${id}-f">${L('Filtro de visualización', 'Display filter')}</label>
-          <input id="${id}-f" class="finput mono" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}-ac" aria-describedby="${id}-msg" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(t('filterPh'))}">
+          <input id="${id}-f" class="finput mono" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}-ac" aria-describedby="${id}-msg ${id}-co" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(t('filterPh'))}">
           <button class="ibtn sm" data-clear type="button" aria-label="${t('clear')}">${ic('x')}</button>
           <button class="btn sm primary" data-apply type="button" aria-label="${t('apply')}">${ic('enter')}<span>${t('apply')}</span></button>
           <ul class="ac" id="${id}-ac" role="listbox" aria-label="${L('Sugerencias', 'Suggestions')}" hidden></ul>
@@ -117,11 +127,11 @@ class Workspace {
           <button class="tbtn" data-creds type="button" title="${L('Herramientas › Credenciales', 'Tools › Credentials')}">${ic('lock')}<span>${t('creds')}</span></button>
           <button class="tbtn" data-find type="button" title="${t('findPkt')} (Ctrl F) · ${t('gotoPkt')} (Ctrl G)">${ic('search')}<span>${t('search')}</span></button>
           <button class="tbtn" data-color type="button" aria-pressed="true">${ic('sparkles')}<span>${t('colorize')}</span></button>
-          ${imp ? `<button class="tbtn" data-open type="button">${ic('upload')}<span>${t('open')}</span></button><input type="file" class="vh" data-file accept=".pcap,.pcapng,.cap,application/vnd.tcpdump.pcap" tabindex="-1" aria-hidden="true">` : ''}
           <button class="tbtn" data-export type="button">${ic('download')}<span>${L('Exportar', 'Export')}</span></button>
         </div>
       </div>
       <p class="fmsg" id="${id}-msg" aria-live="polite"></p>
+      <div class="coach" id="${id}-co" hidden></div>
       <div class="ws-panes">
         <div class="pane plist" role="grid" aria-label="${t('packetList')}" aria-colcount="7" tabindex="0">
           <div class="prow phead" role="row" aria-rowindex="1">
@@ -133,17 +143,16 @@ class Workspace {
         <div class="pane phex" role="region" aria-label="${t('hexView')}" tabindex="0"><div class="hex mono"></div></div>
       </div>
       <div class="ws-status"><span data-count></span><span class="dot" aria-hidden="true"></span><label class="tfmt"><span>${t('time')}:</span><select data-tfmt aria-label="${t('timeFmt')}"><option value="rel">${L('desde el inicio', 'since beginning of capture')}</option><option value="delta">${L('desde el anterior capturado', 'since previous captured packet')}</option><option value="dview">${L('desde el anterior mostrado', 'since previous displayed packet')}</option><option value="abs">${L('hora UTC', 'UTC time of day')}</option></select></label><span class="dot" aria-hidden="true"></span><span data-name class="mono"></span><span class="grow"></span><span data-legend class="legend"></span></div>
-      ${imp ? `<div class="drop" hidden>${ic('upload')}<span>${t('importDrop')}</span></div>` : ''}
     </section>`;
     const r = this.host;
-    this.$ = { fbar: $('.fbar', r), input: $('.finput', r), ac: $('.ac', r), msg: $('.fmsg', r), list: $('.plist', r), body: $('.pbody', r), spacer: $('.pspacer', r), empty: $('.pempty', r),
+    this.$ = { ws: $('.ws', r), fbar: $('.fbar', r), input: $('.finput', r), ac: $('.ac', r), msg: $('.fmsg', r), coach: $('.coach', r), list: $('.plist', r), body: $('.pbody', r), spacer: $('.pspacer', r), empty: $('.pempty', r),
       tree: $('.tree', r), treeEmpty: $('.ptree .pane-empty', r), hex: $('.hex', r), count: $('[data-count]', r), name: $('[data-name]', r), color: $('[data-color]', r), legend: $('[data-legend]', r) };
     this.rows = new Map();
     const inp = this.$.input;
-    inp.addEventListener('input', () => { this.validate(); this.complete(); });
+    inp.addEventListener('input', () => { this.validate(); this.complete(); this.coachSoon(); });
     inp.addEventListener('keydown', e => this.onFilterKey(e));
     inp.addEventListener('blur', () => setTimeout(() => this.closeAc(), 120));
-    inp.addEventListener('focus', () => this.complete());
+    inp.addEventListener('focus', () => { if (!this.quiet) this.complete(); });
     $('[data-apply]', r).onclick = () => this.apply();
     $('[data-clear]', r).onclick = () => { inp.value = ''; this.validate(); this.apply(); inp.focus(); };
     $('[data-follow]', r).onclick = () => this.follow();
@@ -153,7 +162,7 @@ class Workspace {
     $('[data-creds]', r).onclick = () => openCreds(this);
     $('[data-find]', r).onclick = () => openFind(this);
     const tf = $('[data-tfmt]', r); tf.value = this.tfmt = S.get().settings.tfmt || 'rel';
-    tf.onchange = () => { this.tfmt = tf.value; S.set('tfmt', tf.value); this.renderRows(true); };
+    this.$.ws.dataset.tf = this.tfmt; tf.onchange = () => { this.tfmt = this.$.ws.dataset.tf = tf.value; S.set('tfmt', tf.value); this.renderRows(true); };
     this.$.color.onclick = () => S.set('colorize', !S.get().settings.colorize);
     $('[data-export]', r).onclick = () => this.exportDialog();
     this.$.ac.addEventListener('mousedown', e => { const li = e.target.closest('[role=option]'); if (li) { e.preventDefault(); this.acceptAc(+li.dataset.i); } });
@@ -165,16 +174,6 @@ class Workspace {
     this.$.tree.addEventListener('keydown', e => this.onTreeKey(e));
     this.$.hex.addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (b) this.selectByte(+b.dataset.o); });
     new ResizeObserver(() => this.renderRows(true)).observe(this.$.body);
-    if (this.opts.allowImport) {
-      const file = $('[data-file]', r), drop = $('.drop', r);
-      $('[data-open]', r).onclick = () => file.click();
-      file.onchange = () => { if (file.files[0]) this.importFile(file.files[0]); file.value = ''; };
-      const ws = $('.ws', r); let depth = 0;
-      ws.addEventListener('dragenter', e => { if ([...e.dataTransfer.types].includes('Files')) { depth++; drop.hidden = false; e.preventDefault(); } });
-      ws.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
-      ws.addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; drop.hidden = true; } });
-      ws.addEventListener('drop', e => { e.preventDefault(); depth = 0; drop.hidden = true; const f = e.dataTransfer.files[0]; if (f) this.importFile(f); });
-    }
     this.syncColorBtn();
   }
   syncColorBtn() { this.$.color.setAttribute('aria-pressed', String(this.colorize)); this.host.querySelector('.ws').classList.toggle('nocolor', !this.colorize); }
@@ -200,8 +199,8 @@ class Workspace {
       const raw = readCapture(new Uint8Array(await f.arrayBuffer()));
       if (!raw.length) throw new Error(L('La captura no tiene paquetes que pueda leer.', 'The capture has no packets I can read.'));
       this.load(raw, f.name, '');
-      toast(`${L('Abierta', 'Opened')} <strong>${esc(f.name)}</strong>: ${fmtNum(raw.length)} ${L('paquetes', 'packets')}`, 'ok', 'file');
       if (this.opts.onImport) this.opts.onImport(f.name);
+      return { ok: true, text: L(`Abierta: ${fmtNum(raw.length)} paquetes`, `Opened: ${fmtNum(raw.length)} packets`) };
     } catch (err) {
       const byCode = {
         'too-many-packets': L(`La captura supera el límite de ${fmtNum(MAX_CAPTURE_PACKETS)} paquetes. Fíltrala o divídela en Wireshark y vuelve a abrirla.`, `The capture exceeds the ${fmtNum(MAX_CAPTURE_PACKETS)}-packet limit. Filter or split it in Wireshark and open it again.`),
@@ -211,6 +210,7 @@ class Workspace {
         'unknown-format': L('No reconozco el formato: abre un .pcap o .pcapng.', 'Unrecognised format: open a .pcap or .pcapng file.'),
       };
       toast(esc(byCode[err.code] || err.message || L('No se pudo leer la captura', 'Could not read the capture')), 'err');
+      return { ok: false, text: L('No se ha podido abrir', 'It could not be opened') };
     }
   }
   exportDialog() {
@@ -261,7 +261,7 @@ class Workspace {
   }
   apply(silent) {
     const v = this.$.input.value.trim(), r = this.validate();
-    this.closeAc();
+    this.closeAc(); this.coach(true);
     if (!r.ok) { if (!silent) { this.$.fbar.classList.remove('shake'); void this.$.fbar.offsetWidth; this.$.fbar.classList.add('shake'); } return false; }
     this.filterText = v; this.parsed = r;
     this.view = r.empty ? this.pkts : this.pkts.filter(r.test);
@@ -272,13 +272,27 @@ class Workspace {
     if (!silent && this.opts.onFilter) this.opts.onFilter(v, this.view);
     return true;
   }
+  /* Asistente: qué significa lo escrito, qué falta y qué sobra. Al teclear espera un momento; con capturas grandes, los avisos
+     que recorren los paquetes se calculan solo al aplicar. */
+  coachSoon() { clearTimeout(this.coachTm); this.coachTm = setTimeout(() => this.coach(), 160); }
+  coach(applied) {
+    clearTimeout(this.coachTm);
+    const el = this.$.coach, on = this.coachOn = S.get().settings.coach !== false, src = this.$.input.value.trim(), r = parseFilter(src);
+    if (!on || this.opts.coach === false || !src) { el.hidden = true; el.innerHTML = ''; return; }
+    const big = this.pkts.length > 4000 && !applied, notes = coachNotes(src, big ? [] : this.pkts, LANG).slice(0, 2);
+    if (r.ok) this.$.fbar.dataset.state = notes.some(n => n.k === 'warn') ? 'warn' : 'ok';
+    el.innerHTML = (r.ok ? `<p class="co-x"><b>${L('Pides:', 'You ask for:')}</b> ${esc(explainFilter(r.ast, LANG))}</p>` : '')
+      + notes.map(n => `<p class="co-n ${n.k}">${ic(n.k === 'warn' ? 'alert' : 'hint', 'sm')}<span>${esc(n.fix && this.opts.coach === 'nofix' ? n.text.replace(/:$/, '.') : n.text)}${n.fix && this.opts.coach !== 'nofix' ? ` <code>${esc(n.fix)}</code>` : ''}</span></p>`).join('');
+    el.hidden = !el.innerHTML;
+  }
+  focusQuiet() { this.quiet = true; this.$.input.focus({ preventScroll: true }); this.quiet = false; }
   setFilter(v, applyNow = true) { this.$.input.value = v; this.validate(); if (applyNow) this.apply(); }
   focusFilter() { this.$.input.focus(); this.$.input.select(); }
   complete() {
     const inp = this.$.input, r = filterComplete(inp.value, inp.selectionStart ?? inp.value.length);
     this.acItems = r.items.filter(it => !(it.v === inp.value.slice(r.start, r.end) && !it.more)); this.acRange = r; this.acIdx = -1;
     if (!this.acItems.length || document.activeElement !== inp) return this.closeAc();
-    this.$.ac.innerHTML = this.acItems.map((it, i) => `<li role="option" id="${this.id}-o${i}" data-i="${i}" aria-selected="false"><code>${esc(it.v)}</code><span>${esc(it.d)}</span></li>`).join('');
+    this.$.ac.innerHTML = this.acItems.map((it, i) => `<li role="option" id="${this.id}-o${i}" data-i="${i}" aria-selected="false"><code>${esc(it.v)}</code><span>${esc(it.kind === 'op' ? opDesc(it.v, it.d) : fieldDesc(it.v, it.d))}</span></li>`).join('');
     this.$.ac.hidden = false; inp.setAttribute('aria-expanded', 'true');
   }
   closeAc() { this.$.ac.hidden = true; this.$.input.setAttribute('aria-expanded', 'false'); this.$.input.removeAttribute('aria-activedescendant'); this.acIdx = -1; }
@@ -296,7 +310,7 @@ class Workspace {
     const add = it.kind === 'op' ? it.v + ' ' : it.v + (it.more ? '' : ' ');
     inp.value = v.slice(0, start) + add + v.slice(end).replace(/^\s+/, '');
     const pos = start + add.length; inp.setSelectionRange(pos, pos);
-    this.validate(); this.complete();
+    this.validate(); this.complete(); this.coachSoon();
   }
   onFilterKey(e) {
     if (e.key === 'ArrowDown') { if (this.moveAc(1)) e.preventDefault(); }
@@ -465,5 +479,5 @@ class Workspace {
     if (st === undefined || st === null) { toast(L('Selecciona un paquete TCP o UDP para seguir su flujo.', 'Select a TCP or UDP packet to follow its stream.'), 'info', 'follow'); return; }
     openFollow(this, st);
   }
-  destroy() { this.unsub && this.unsub(); this.host.innerHTML = ''; }
+  destroy() { clearTimeout(this.coachTm); this.unsub && this.unsub(); this.host.innerHTML = ''; }
 }
